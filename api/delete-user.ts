@@ -1,8 +1,7 @@
+import { Buffer } from 'node:buffer';
+import crypto from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import process from 'node:process';
-import { cert, getApps, initializeApp } from 'firebase-admin/app';
-import { getAuth } from 'firebase-admin/auth';
-import { getFirestore } from 'firebase-admin/firestore';
 
 interface VercelApiRequest extends IncomingMessage {
   method?: string;
@@ -14,6 +13,36 @@ interface VercelApiResponse extends ServerResponse {
   status?: (code: number) => VercelApiResponse;
   json?: (payload: unknown) => VercelApiResponse;
 }
+
+interface GoogleErrorPayload {
+  error?:
+    | string
+    | {
+        code?: number;
+        message?: string;
+        status?: string;
+      };
+  error_description?: string;
+}
+
+interface AccountsLookupPayload extends GoogleErrorPayload {
+  users?: Array<{
+    localId?: string;
+    disabled?: boolean;
+  }>;
+}
+
+interface FirestoreDocumentPayload extends GoogleErrorPayload {
+  fields?: {
+    role?: {
+      stringValue?: string;
+    };
+  };
+}
+
+const GOOGLE_TOKEN_URI = 'https://oauth2.googleapis.com/token';
+const GOOGLE_AUTH_SCOPES =
+  'https://www.googleapis.com/auth/identitytoolkit https://www.googleapis.com/auth/datastore';
 
 function sendJson(res: VercelApiResponse, statusCode: number, payload: unknown): void {
   res.setHeader('Cache-Control', 'no-store');
@@ -30,36 +59,38 @@ function cleanEnvValue(value: string | undefined): string {
   return (value ?? '').trim().replace(/^["']|["']$/g, '').trim();
 }
 
-function ensureFirebaseAdminInitialized(): void {
-  if (getApps().length > 0) {
-    return;
+function base64UrlEncode(input: string | Buffer): string {
+  return Buffer.from(input)
+    .toString('base64')
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_')
+    .replace(/=+$/g, '');
+}
+
+async function parseJsonSafe<T>(response: Response): Promise<T | null> {
+  try {
+    return (await response.json()) as T;
+  } catch {
+    return null;
   }
+}
 
-  const projectId = cleanEnvValue(process.env.FIREBASE_PROJECT_ID);
-  const clientEmail = cleanEnvValue(process.env.FIREBASE_CLIENT_EMAIL);
-  const rawKey = process.env.FIREBASE_PRIVATE_KEY;
-
-  if (!projectId || !clientEmail || !rawKey || !rawKey.trim()) {
-    throw new Error('FIREBASE_ADMIN_ENV_MISSING');
+function extractGoogleErrorMessage(payload: GoogleErrorPayload | null, status: number): string {
+  if (payload?.error_description) {
+    return payload.error_description;
   }
-
-  const privateKey = rawKey
-    .trim()
-    .replace(/^["']|["']$/g, '')
-    .replace(/\\n/g, '\n')
-    .replace(/\r\n/g, '\n');
-
-  if (!privateKey) {
-    throw new Error('FIREBASE_ADMIN_ENV_MISSING');
+  if (typeof payload?.error === 'string' && payload.error) {
+    return payload.error;
   }
-
-  initializeApp({
-    credential: cert({
-      projectId,
-      clientEmail,
-      privateKey,
-    }),
-  });
+  if (
+    payload?.error &&
+    typeof payload.error === 'object' &&
+    typeof payload.error.message === 'string' &&
+    payload.error.message
+  ) {
+    return payload.error.message;
+  }
+  return `HTTP ${status}`;
 }
 
 function getSafeErrorMessage(err: unknown): string {
@@ -79,6 +110,58 @@ function getSafeErrorMessage(err: unknown): string {
   }
 
   return rawMessage;
+}
+
+function createServiceAccountJwt(clientEmail: string, privateKey: string): string {
+  const now = Math.floor(Date.now() / 1000);
+  const header = { alg: 'RS256', typ: 'JWT' };
+  const payload = {
+    iss: clientEmail,
+    sub: clientEmail,
+    aud: GOOGLE_TOKEN_URI,
+    scope: GOOGLE_AUTH_SCOPES,
+    iat: now,
+    exp: now + 3600,
+  };
+
+  const signingInput = `${base64UrlEncode(JSON.stringify(header))}.${base64UrlEncode(
+    JSON.stringify(payload)
+  )}`;
+
+  const signer = crypto.createSign('RSA-SHA256');
+  signer.update(signingInput);
+  signer.end();
+
+  const signature = signer.sign(privateKey);
+  return `${signingInput}.${base64UrlEncode(signature)}`;
+}
+
+async function fetchGoogleAccessToken(
+  clientEmail: string,
+  privateKey: string
+): Promise<string> {
+  const assertion = createServiceAccountJwt(clientEmail, privateKey);
+  const formBody = new URLSearchParams({
+    grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer',
+    assertion,
+  });
+
+  const response = await fetch(GOOGLE_TOKEN_URI, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
+    },
+    body: formBody.toString(),
+  });
+
+  const data = await parseJsonSafe<GoogleErrorPayload & { access_token?: string }>(response);
+
+  if (!response.ok || typeof data?.access_token !== 'string' || !data.access_token) {
+    const detail = extractGoogleErrorMessage(data, response.status);
+    throw new Error(`Falha na autenticação da conta de serviço: ${detail}`);
+  }
+
+  return data.access_token;
 }
 
 export default async function handler(
@@ -109,44 +192,112 @@ export default async function handler(
     return;
   }
 
-  try {
-    ensureFirebaseAdminInitialized();
-  } catch (err: unknown) {
-    if (err instanceof Error && err.message === 'FIREBASE_ADMIN_ENV_MISSING') {
-      sendJson(res, 500, {
-        error: 'Variáveis de ambiente do Firebase Admin ausentes no servidor.',
-      });
-      return;
-    }
-    console.error('[api/delete-user] Firebase Admin init failed:', err);
+  const projectId = cleanEnvValue(process.env.FIREBASE_PROJECT_ID);
+  const clientEmail = cleanEnvValue(process.env.FIREBASE_CLIENT_EMAIL);
+  const rawKey = process.env.FIREBASE_PRIVATE_KEY;
+
+  if (!projectId || !clientEmail || !rawKey || !rawKey.trim()) {
     sendJson(res, 500, {
-      error: getSafeErrorMessage(err),
+      error: 'Variáveis de ambiente do Firebase Admin ausentes no servidor.',
+    });
+    return;
+  }
+
+  const privateKey = rawKey
+    .trim()
+    .replace(/^["']|["']$/g, '')
+    .replace(/\\n/g, '\n')
+    .replace(/\r\n/g, '\n');
+
+  if (!privateKey) {
+    sendJson(res, 500, {
+      error: 'Variáveis de ambiente do Firebase Admin ausentes no servidor.',
     });
     return;
   }
 
   try {
-    let callerUid: string;
-    try {
-      const decodedToken = await getAuth().verifyIdToken(idToken);
-      callerUid = decodedToken.uid;
-    } catch {
+    const accessToken = await fetchGoogleAccessToken(clientEmail, privateKey);
+    const encodedProjectId = encodeURIComponent(projectId);
+
+    // 1. Validate caller's Firebase ID token via Identity Toolkit REST API
+    const lookupRes = await fetch(
+      `https://identitytoolkit.googleapis.com/v1/projects/${encodedProjectId}/accounts:lookup`,
+      {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ idToken }),
+      }
+    );
+
+    const lookupData = await parseJsonSafe<AccountsLookupPayload>(lookupRes);
+
+    if (!lookupRes.ok) {
+      const detail = extractGoogleErrorMessage(lookupData, lookupRes.status);
+      if (
+        lookupRes.status === 400 ||
+        lookupRes.status === 401 ||
+        /INVALID_ID_TOKEN|EXPIRED_ID_TOKEN|TOKEN_EXPIRED|USER_NOT_FOUND|USER_DISABLED/i.test(
+          detail
+        )
+      ) {
+        sendJson(res, 401, {
+          error: 'Sessão inválida ou expirada. Faça login novamente e tente de novo.',
+        });
+        return;
+      }
+      throw new Error(`Erro ao validar sessão do administrador: ${detail}`);
+    }
+
+    const callerUser = Array.isArray(lookupData?.users) ? lookupData.users[0] : undefined;
+    const callerUid =
+      callerUser && typeof callerUser.localId === 'string' ? callerUser.localId.trim() : '';
+
+    if (!callerUid || callerUser?.disabled) {
       sendJson(res, 401, {
         error: 'Sessão inválida ou expirada. Faça login novamente e tente de novo.',
       });
       return;
     }
 
-    const firestore = getFirestore();
-    const callerDoc = await firestore.collection('users').doc(callerUid).get();
+    // 2. Confirm caller has role === 'admin' in Cloud Firestore
+    const callerDocRes = await fetch(
+      `https://firestore.googleapis.com/v1/projects/${encodedProjectId}/databases/(default)/documents/users/${encodeURIComponent(
+        callerUid
+      )}`,
+      {
+        method: 'GET',
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+        },
+      }
+    );
 
-    if (!callerDoc.exists || callerDoc.data()?.role !== 'admin') {
+    if (callerDocRes.status === 404) {
       sendJson(res, 403, {
         error: 'Acesso negado. Apenas administradores podem excluir clientes.',
       });
       return;
     }
 
+    const callerDocData = await parseJsonSafe<FirestoreDocumentPayload>(callerDocRes);
+
+    if (!callerDocRes.ok) {
+      const detail = extractGoogleErrorMessage(callerDocData, callerDocRes.status);
+      throw new Error(`Erro ao verificar permissão no Firestore: ${detail}`);
+    }
+
+    if (callerDocData?.fields?.role?.stringValue !== 'admin') {
+      sendJson(res, 403, {
+        error: 'Acesso negado. Apenas administradores podem excluir clientes.',
+      });
+      return;
+    }
+
+    // 3. Parse and validate target { uid }
     let body: Record<string, unknown> = {};
     try {
       const parsed: unknown =
@@ -166,6 +317,8 @@ export default async function handler(
       uid.length > 128 ||
       uid.includes('/') ||
       uid.includes('..') ||
+      uid.includes('?') ||
+      uid.includes('#') ||
       /\s/.test(uid)
     ) {
       sendJson(res, 400, {
@@ -181,24 +334,54 @@ export default async function handler(
       return;
     }
 
-    try {
-      await getAuth().deleteUser(uid);
-    } catch (authErr: unknown) {
-      const code =
-        typeof authErr === 'object' && authErr !== null && 'code' in authErr
-          ? String((authErr as { code?: unknown }).code)
-          : '';
-      if (code !== 'auth/user-not-found') {
-        throw authErr;
+    // 4. Delete target account from Firebase Authentication (ignore USER_NOT_FOUND)
+    const deleteAuthRes = await fetch(
+      `https://identitytoolkit.googleapis.com/v1/projects/${encodedProjectId}/accounts:delete`,
+      {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ localId: uid }),
+      }
+    );
+
+    if (!deleteAuthRes.ok) {
+      const deleteAuthData = await parseJsonSafe<GoogleErrorPayload>(deleteAuthRes);
+      const detail = extractGoogleErrorMessage(deleteAuthData, deleteAuthRes.status);
+      if (!/USER_NOT_FOUND/i.test(detail)) {
+        throw new Error(`Erro ao excluir acesso no Firebase Auth: ${detail}`);
       }
     }
 
-    await firestore.collection('users').doc(uid).delete();
-    await firestore
-      .collection('clientInternalNotes')
-      .doc(uid)
-      .delete()
-      .catch(() => undefined);
+    // 5. Delete client document from Cloud Firestore (and optional internal notes)
+    const encodedTargetUid = encodeURIComponent(uid);
+    const deleteDocRes = await fetch(
+      `https://firestore.googleapis.com/v1/projects/${encodedProjectId}/databases/(default)/documents/users/${encodedTargetUid}`,
+      {
+        method: 'DELETE',
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+        },
+      }
+    );
+
+    if (!deleteDocRes.ok && deleteDocRes.status !== 404) {
+      const deleteDocData = await parseJsonSafe<GoogleErrorPayload>(deleteDocRes);
+      const detail = extractGoogleErrorMessage(deleteDocData, deleteDocRes.status);
+      throw new Error(`Erro ao excluir cadastro no Firestore: ${detail}`);
+    }
+
+    await fetch(
+      `https://firestore.googleapis.com/v1/projects/${encodedProjectId}/databases/(default)/documents/clientInternalNotes/${encodedTargetUid}`,
+      {
+        method: 'DELETE',
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+        },
+      }
+    ).catch(() => undefined);
 
     sendJson(res, 200, { success: true });
   } catch (err: unknown) {
