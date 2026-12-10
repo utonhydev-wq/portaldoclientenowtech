@@ -209,3 +209,19 @@ export function SafariCompassIcon(props: IconProps) {
   );
 }
 
+export function QrCodeIcon(props: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+      <rect x="3" y="3" width="7" height="7" rx="1.5" />
+      <rect x="14" y="3" width="7" height="7" rx="1.5" />
+      <rect x="3" y="14" width="7" height="7" rx="1.5" />
+      <path d="M14 14h2.5v2.5H14z" fill="currentColor" stroke="none" />
+      <path d="M18.5 14H21v2.5h-2.5z" fill="currentColor" stroke="none" />
+      <path d="M14 18.5h2.5V21H14z" fill="currentColor" stroke="none" />
+      <path d="M18.5 18.5H21V21h-2.5z" fill="currentColor" stroke="none" />
+      <path d="M16.25 16.25h2.5v2.5h-2.5z" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
+

@@ -1,4 +1,11 @@
-import { useState, type FormEvent } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type FormEvent,
+  type SyntheticEvent,
+} from 'react';
 import {
   isFirebaseConfigured,
   loginWithEmail,
@@ -10,11 +17,21 @@ import {
   NOWTECH_WHATSAPP_NUMBER,
   STAGE_DEFINITIONS,
 } from '../types/solar';
+import { generateQrMatrix } from '../utils/qrCode';
 import { AmbientBackdrop } from './AmbientBackdrop';
 import { BrandLogo } from './BrandLogo';
 import { PWAInstallButton } from './PWAInstallButton';
 import { ThemeToggle } from './ThemeToggle';
-import { AlertIcon, EyeIcon, EyeOffIcon, WhatsAppIcon } from './Icons';
+import {
+  AlertIcon,
+  CheckIcon,
+  CloseIcon,
+  CopyIcon,
+  EyeIcon,
+  EyeOffIcon,
+  QrCodeIcon,
+  WhatsAppIcon,
+} from './Icons';
 
 interface LoginScreenProps {
   isDark: boolean;
@@ -34,6 +51,62 @@ export function LoginScreen({
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const [isQrOpen, setIsQrOpen] = useState(false);
+  const [qrLinkCopied, setQrLinkCopied] = useState(false);
+
+  const portalUrl = useMemo(() => {
+    if (typeof window !== 'undefined' && window.location.origin) {
+      return `${window.location.origin.replace(/\/+$/, '')}/`;
+    }
+    return 'https://portaldoclientenowtech.vercel.app/';
+  }, []);
+
+  const qrMatrix = useMemo(() => generateQrMatrix(portalUrl), [portalUrl]);
+
+  const handleCloseQrModal = useCallback((e?: SyntheticEvent) => {
+    e?.preventDefault();
+    e?.stopPropagation();
+    setIsQrOpen(false);
+    if (typeof document !== 'undefined') {
+      document.documentElement.style.overflow = '';
+      document.body.style.overflow = '';
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!isQrOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        handleCloseQrModal();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isQrOpen, handleCloseQrModal]);
+
+  const handleCopyPortalUrl = useCallback(
+    async (e: SyntheticEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+      try {
+        await navigator.clipboard.writeText(portalUrl);
+        setQrLinkCopied(true);
+        window.setTimeout(() => setQrLinkCopied(false), 2500);
+      } catch {
+        const el = document.createElement('textarea');
+        el.value = portalUrl;
+        el.style.position = 'fixed';
+        el.style.opacity = '0';
+        document.body.appendChild(el);
+        el.select();
+        document.execCommand('copy');
+        document.body.removeChild(el);
+        setQrLinkCopied(true);
+        window.setTimeout(() => setQrLinkCopied(false), 2500);
+      }
+    },
+    [portalUrl]
+  );
 
   const displayedError = errorMessage || externalError;
 
@@ -316,26 +389,41 @@ export function LoginScreen({
                 </form>
               )}
 
-              {/* Discreet aligned WhatsApp support block */}
+              {/* Discreet aligned WhatsApp + QR Code support block */}
               <div className="mt-7 pt-5 border-t border-slate-200/70 dark:border-white/[0.06]">
-                <a
-                  href={supportHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="motion-btn group flex items-center justify-between gap-3 min-h-[56px] rounded-2xl bg-slate-50/90 dark:bg-white/[0.03] border border-slate-200/70 dark:border-white/[0.06] hover:border-emerald-500/35 dark:hover:border-emerald-400/30 px-4 py-3"
-                >
-                  <div className="min-w-0">
+                <div className="flex items-center justify-between gap-2.5 sm:gap-3 rounded-2xl bg-slate-50/90 dark:bg-white/[0.03] border border-slate-200/70 dark:border-white/[0.06] px-3.5 sm:px-4 py-3">
+                  <div className="min-w-0 flex-1">
                     <span className="block text-[11px] font-medium text-[#475569] dark:text-slate-400">
                       Dúvidas com seu acesso?
                     </span>
-                    <span className="block text-xs font-semibold text-[#0F172A] dark:text-slate-200 mt-0.5 tabular-nums">
+                    <span className="block text-[11.5px] sm:text-xs font-semibold text-[#0F172A] dark:text-slate-200 mt-0.5 tabular-nums leading-snug break-words">
                       Central NowTech · {NOWTECH_WHATSAPP_DISPLAY}
                     </span>
                   </div>
-                  <span className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 group-hover:bg-emerald-500 group-hover:text-white transition-colors duration-200 shrink-0">
-                    <WhatsAppIcon className="w-4 h-4" />
-                  </span>
-                </a>
+
+                  <div className="flex items-center gap-2 shrink-0">
+                    <a
+                      href={supportHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="Falar com a Central NowTech no WhatsApp"
+                      title="Atendimento via WhatsApp"
+                      className="motion-btn inline-flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-500/12 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500 hover:text-white touch-manipulation cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500 shrink-0"
+                    >
+                      <WhatsAppIcon className="w-[17px] h-[17px] sm:w-[18px] sm:h-[18px] pointer-events-none" />
+                    </a>
+
+                    <button
+                      type="button"
+                      onClick={() => setIsQrOpen(true)}
+                      aria-label="Abrir QR Code do Portal"
+                      title="QR Code de acesso"
+                      className="motion-btn inline-flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-200/70 text-slate-700 hover:bg-slate-300/70 border border-slate-300/60 dark:bg-white/10 dark:text-slate-200 dark:hover:bg-white/15 dark:border-white/[0.08] touch-manipulation cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0E6BA8] shrink-0"
+                    >
+                      <QrCodeIcon className="w-[17px] h-[17px] sm:w-[18px] sm:h-[18px] pointer-events-none" />
+                    </button>
+                  </div>
+                </div>
               </div>
             </div>
           </section>
@@ -345,6 +433,112 @@ export function LoginScreen({
       <footer className="relative z-10 w-full pt-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] px-4 text-center text-xs text-slate-500 dark:text-slate-500">
         NowTech Energia Solar · Portal do Cliente e Central de Acompanhamento
       </footer>
+
+      {/* Centered compact QR Code modal — completely unmounted when closed */}
+      {isQrOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="portal-qr-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-4"
+          onClick={handleCloseQrModal}
+        >
+          <div
+            className="motion-fade-up surface-card relative z-10 w-full max-w-sm rounded-3xl px-6 pt-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <h2
+                  id="portal-qr-title"
+                  className="font-display text-lg font-bold tracking-tight text-[#0F172A] dark:text-[#F1F5F9]"
+                >
+                  Acesse pelo Celular
+                </h2>
+                <p className="mt-0.5 text-xs sm:text-sm text-[#475569] dark:text-slate-400 leading-relaxed">
+                  Aponte a câmera para abrir o Portal NowTech Solar
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleCloseQrModal}
+                aria-label="Fechar QR Code"
+                className="motion-btn relative z-20 inline-flex items-center justify-center min-h-[44px] min-w-[44px] -mt-2 -mr-2 rounded-xl text-slate-400 hover:text-[#0F172A] dark:hover:text-white touch-manipulation cursor-pointer shrink-0"
+              >
+                <CloseIcon className="w-5 h-5 pointer-events-none" />
+              </button>
+            </div>
+
+            {/* Scannable inline SVG QR Code over pure white card */}
+            <div className="mt-5 flex flex-col items-center">
+              <div className="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-xs inline-flex items-center justify-center">
+                <svg
+                  viewBox={`-2 -2 ${qrMatrix.length + 4} ${qrMatrix.length + 4}`}
+                  shapeRendering="crispEdges"
+                  role="img"
+                  aria-label={`QR Code para abrir ${portalUrl}`}
+                  className="w-48 h-48 sm:w-52 sm:h-52"
+                >
+                  <rect
+                    x={-2}
+                    y={-2}
+                    width={qrMatrix.length + 4}
+                    height={qrMatrix.length + 4}
+                    fill="#FFFFFF"
+                  />
+                  {qrMatrix.map((row, y) =>
+                    row.map((dark, x) =>
+                      dark ? (
+                        <rect
+                          key={`${x}-${y}`}
+                          x={x}
+                          y={y}
+                          width={1}
+                          height={1}
+                          fill="#0F172A"
+                        />
+                      ) : null
+                    )
+                  )}
+                </svg>
+              </div>
+
+              <p className="mt-3 text-[11px] font-mono text-[#475569] dark:text-slate-400 text-center break-all px-2">
+                {portalUrl}
+              </p>
+            </div>
+
+            <div className="mt-5 mb-2 flex flex-col sm:flex-row gap-2.5">
+              <button
+                type="button"
+                onClick={handleCopyPortalUrl}
+                className="motion-btn relative z-20 flex-1 inline-flex items-center justify-center gap-2 min-h-[46px] px-4 py-2.5 rounded-xl bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-500 hover:to-orange-500 text-white text-sm font-semibold shadow-md shadow-orange-500/20 text-center touch-manipulation cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500"
+              >
+                {qrLinkCopied ? (
+                  <>
+                    <CheckIcon className="w-4 h-4 shrink-0 pointer-events-none" />
+                    <span>Link copiado!</span>
+                  </>
+                ) : (
+                  <>
+                    <CopyIcon className="w-4 h-4 shrink-0 pointer-events-none" />
+                    <span>Copiar link</span>
+                  </>
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={handleCloseQrModal}
+                className="motion-btn relative z-20 inline-flex items-center justify-center min-h-[46px] px-4 py-2.5 rounded-xl border border-slate-200/90 dark:border-white/[0.09] bg-white dark:bg-white/[0.03] text-sm font-medium text-[#475569] dark:text-slate-300 hover:text-[#0F172A] dark:hover:text-white touch-manipulation cursor-pointer"
+              >
+                Fechar
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
