@@ -1,0 +1,6 @@
+{
+  "name": "NowTech Solar — Portal do Cliente",
+  "description": "Portal do Cliente e Central de Acompanhamento de projetos de energia solar da NowTech Energia Solar em formato PWA.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,126 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Bloqueia qualquer acesso não autenticado ou a coleções não previstas
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    function isValidOptionalString(data, field, maxLen) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isValidClientDocument(data, userId) {
+      return data.keys().hasAll([
+          'uid',
+          'role',
+          'nome',
+          'email',
+          'etapaAtual',
+          'etapas',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid',
+          'role',
+          'nome',
+          'cpf',
+          'dataNascimento',
+          'telefone',
+          'email',
+          'localInstalacao',
+          'contaContrato',
+          'potenciaKit',
+          'dataFechamento',
+          'protocoloHomologacao',
+          'etapaAtual',
+          'etapas',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.uid == userId
+        && data.role == 'client'
+        && data.nome is string && data.nome.size() >= 2 && data.nome.size() <= 160
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 200
+        && isValidOptionalString(data, 'cpf', 20)
+        && isValidOptionalString(data, 'dataNascimento', 20)
+        && isValidOptionalString(data, 'telefone', 30)
+        && isValidOptionalString(data, 'localInstalacao', 300)
+        && isValidOptionalString(data, 'contaContrato', 80)
+        && isValidOptionalString(data, 'potenciaKit', 120)
+        && isValidOptionalString(data, 'dataFechamento', 20)
+        && isValidOptionalString(data, 'protocoloHomologacao', 120)
+        && data.etapaAtual is int && data.etapaAtual >= 1 && data.etapaAtual <= 5
+        && data.etapas is list && data.etapas.size() == 5
+        && data.etapas[0] is map
+        && data.etapas[0].id == 'vistoria_tecnica';
+    }
+
+    function isValidInternalNote(data, clientId) {
+      return data.keys().hasAll(['clientId', 'observacoesInternas', 'updatedAt'])
+        && data.keys().hasOnly(['clientId', 'observacoesInternas', 'updatedAt'])
+        && data.clientId == clientId
+        && data.observacoesInternas is string
+        && data.observacoesInternas.size() <= 4000
+        && data.updatedAt == request.time;
+    }
+
+    // Coleção principal de usuários (admin e clientes)
+    match /users/{userId} {
+      // Usuário autenticado lê apenas o próprio documento; Admin lê qualquer documento
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+
+      // Listagem exclusiva para administradores
+      allow list: if isAdmin();
+
+      // Criação de clientes exclusiva para administradores
+      allow create: if isValidId(userId)
+        && isValidClientDocument(request.resource.data, userId)
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && isAdmin();
+
+      // Edição exclusiva para administradores (protegendo campos imutáveis)
+      allow update: if isValidId(userId)
+        && isValidClientDocument(request.resource.data, userId)
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.role == resource.data.role
+        && request.resource.data.email == resource.data.email
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedAt == request.time
+        && isAdmin();
+
+      // Exclusão exclusiva para administradores (impede auto-exclusão acidental)
+      allow delete: if isValidId(userId) && isAdmin() && request.auth.uid != userId;
+    }
+
+    // Observações internas da Central (nunca visíveis ao cliente)
+    match /clientInternalNotes/{clientId} {
+      allow get, list: if isAdmin();
+      allow create, update: if isValidId(clientId)
+        && isValidInternalNote(request.resource.data, clientId)
+        && isAdmin();
+      allow delete: if isValidId(clientId) && isAdmin();
+    }
+  }
+}
