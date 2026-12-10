@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
-import { type User } from 'firebase/auth';
+import { signOut, type User } from 'firebase/auth';
 import {
+  auth,
   logoutCurrentUser,
   subscribeAuthState,
   subscribeUserProfile,
   translateFirebaseError,
 } from './lib/firebase';
+
 import { type ClientProfile } from './types/solar';
 import { useTheme } from './hooks/useTheme';
 import { usePWAInstall } from './hooks/usePWAInstall';
@@ -15,6 +17,27 @@ import { AdminDashboard } from './components/AdminDashboard';
 import { BrandLogo } from './components/BrandLogo';
 import { AmbientBackdrop } from './components/AmbientBackdrop';
 import { PWAInstallPrompt } from './components/PWAInstallPrompt';
+
+const INACTIVE_ACCESS_MESSAGE =
+  'Este acesso foi desativado ou não possui cadastro ativo. Entre em contato com a Central NowTech.';
+
+function formatCleanLoginError(err: unknown): string {
+  const code =
+    typeof err === 'object' && err !== null && 'code' in err
+      ? String((err as { code?: unknown }).code)
+      : '';
+
+  if (code === 'permission-denied') {
+    return INACTIVE_ACCESS_MESSAGE;
+  }
+
+  const translated = translateFirebaseError(err);
+  if (/users\/\{uid\}|firebase|firestore|readme\.md/i.test(translated)) {
+    return INACTIVE_ACCESS_MESSAGE;
+  }
+
+  return translated;
+}
 
 export default function App() {
   const { isDark, toggleTheme } = useTheme();
@@ -46,16 +69,26 @@ export default function App() {
     setLoadingProfile(true);
     setAuthError(null);
 
+    const forceSignOut = async () => {
+      try {
+        if (auth) {
+          await signOut(auth);
+        } else {
+          await logoutCurrentUser();
+        }
+      } catch {
+        // Ignore sign-out errors during cleanup
+      }
+    };
+
     const unsubscribeProfile = subscribeUserProfile(
       authUser.uid,
       (userDoc) => {
         setLoadingProfile(false);
         if (!userDoc) {
           setProfile(null);
-          setAuthError(
-            'Seu usuário autenticou no Firebase, mas não possui perfil cadastrado em users/{uid}. Solicite à Central NowTech ou consulte o README.md para configurar o administrador.'
-          );
-          void logoutCurrentUser().catch(() => undefined);
+          setAuthError(INACTIVE_ACCESS_MESSAGE);
+          void forceSignOut();
           return;
         }
         setProfile(userDoc);
@@ -63,8 +96,8 @@ export default function App() {
       (err) => {
         setLoadingProfile(false);
         setProfile(null);
-        setAuthError(translateFirebaseError(err));
-        void logoutCurrentUser().catch(() => undefined);
+        setAuthError(formatCleanLoginError(err));
+        void forceSignOut();
       }
     );
 

@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "firebase": "^11.0.0",
+    "firebase-admin": "^14.6.0",
     "react": "^19.0.1",
     "react-dom": "^19.0.1"
   },

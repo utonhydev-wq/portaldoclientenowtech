@@ -108,6 +108,14 @@ export function LoginScreen({
     [portalUrl]
   );
 
+  const formatLoginError = (err: unknown): string => {
+    const translated = translateFirebaseError(err);
+    if (/users\/\{uid\}|firebase|firestore|readme\.md|vite_firebase/i.test(translated)) {
+      return 'Não foi possível concluir o acesso no momento. Entre em contato com a Central NowTech.';
+    }
+    return translated;
+  };
+
   const displayedError = errorMessage || externalError;
 
   const handleLoginSubmit = async (event: FormEvent) => {
@@ -124,7 +132,7 @@ export function LoginScreen({
     try {
       await loginWithEmail(email, password);
     } catch (err) {
-      setErrorMessage(translateFirebaseError(err));
+      setErrorMessage(formatLoginError(err));
     } finally {
       setSubmitting(false);
     }
@@ -147,7 +155,7 @@ export function LoginScreen({
         'Enviamos um link de redefinição de senha para o seu e-mail. Verifique também a caixa de spam.'
       );
     } catch (err) {
-      setErrorMessage(translateFirebaseError(err));
+      setErrorMessage(formatLoginError(err));
     } finally {
       setSubmitting(false);
     }
@@ -244,8 +252,8 @@ export function LoginScreen({
                 >
                   <AlertIcon className="w-5 h-5 shrink-0 mt-0.5 text-amber-500" />
                   <div className="leading-relaxed">
-                    <strong className="font-semibold block">Firebase ainda não configurado</strong>
-                    Adicione as variáveis <span className="font-mono">VITE_FIREBASE_*</span> na Vercel ou no arquivo <span className="font-mono">.env</span> conforme o <span className="font-mono">README.md</span>.
+                    <strong className="font-semibold block">Portal temporariamente indisponível</strong>
+                    O serviço de acesso está em manutenção no momento. Caso precise de suporte, fale com a Central NowTech.
                   </div>
                 </div>
               )}

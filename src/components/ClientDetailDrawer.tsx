@@ -13,7 +13,7 @@ import {
   normalizeStages,
 } from '../types/solar';
 import {
-  deleteClientRecord,
+  auth,
   fetchClientInternalNotes,
   requestPasswordReset,
   translateFirebaseError,
@@ -195,11 +195,64 @@ export function ClientDetailDrawer({
   const handleDeleteClient = async () => {
     setDeleting(true);
     setError(null);
+    setFeedback(null);
+
     try {
-      await deleteClientRecord(client.uid);
+      const token = await auth?.currentUser?.getIdToken();
+      if (!token) {
+        throw new Error(
+          'Sessão de administrador não encontrada. Faça login novamente e tente de novo.'
+        );
+      }
+
+      const response = await fetch('/api/delete-user', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ uid: client.uid }),
+      });
+
+      const data = (await response.json().catch(() => null)) as
+        | { success?: boolean; error?: string }
+        | null;
+
+      if (!response.ok || !data?.success) {
+        if (data?.error) {
+          throw new Error(data.error);
+        }
+        if (response.status === 404) {
+          throw new Error(
+            'Rota de exclusão indisponível neste ambiente. Verifique se o deploy na Vercel está atualizado.'
+          );
+        }
+        if (response.status === 403) {
+          throw new Error(
+            'Você não tem permissão de administrador para excluir clientes.'
+          );
+        }
+        if (response.status === 401) {
+          throw new Error(
+            'Sessão expirada. Saia e faça login novamente antes de excluir este cliente.'
+          );
+        }
+        throw new Error(
+          `Não foi possível excluir o cliente (erro ${response.status}). Tente novamente.`
+        );
+      }
+
       onDeleted(client.uid);
     } catch (err) {
-      setError(translateFirebaseError(err));
+      if (err instanceof TypeError) {
+        setError(
+          'Erro de conexão ao comunicar com o servidor de exclusão. Verifique sua internet e tente novamente.'
+        );
+      } else if (err instanceof Error && err.message) {
+        setError(err.message);
+      } else {
+        setError(translateFirebaseError(err));
+      }
       setDeleting(false);
     }
   };
@@ -651,18 +704,20 @@ export function ClientDetailDrawer({
                     onClick={() => setConfirmDelete(true)}
                     className="text-xs font-semibold text-red-600 dark:text-red-400 hover:underline py-2 cursor-pointer"
                   >
-                    Remover cadastro deste cliente do Firestore
+                    Excluir cadastro e acesso deste cliente
                   </button>
                 ) : (
                   <div className="rounded-2xl border border-red-200/90 dark:border-red-500/25 bg-red-50/90 dark:bg-red-500/10 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <p className="text-xs text-red-700 dark:text-red-300">
-                      Confirmar exclusão definitiva dos dados de <strong>{client.nome}</strong>?
+                      Confirmar exclusão definitiva do cadastro e do acesso de{' '}
+                      <strong>{client.nome}</strong>?
                     </p>
                     <div className="flex items-center gap-2 shrink-0">
                       <button
                         type="button"
                         onClick={() => setConfirmDelete(false)}
-                        className="min-h-[38px] px-3 py-1.5 rounded-lg border border-slate-200/90 dark:border-white/[0.09] bg-white dark:bg-[#111827] text-xs font-medium text-[#475569] dark:text-slate-300 cursor-pointer"
+                        disabled={deleting}
+                        className="min-h-[38px] px-3 py-1.5 rounded-lg border border-slate-200/90 dark:border-white/[0.09] bg-white dark:bg-[#111827] text-xs font-medium text-[#475569] dark:text-slate-300 disabled:opacity-50 cursor-pointer"
                       >
                         Cancelar
                       </button>
@@ -670,9 +725,15 @@ export function ClientDetailDrawer({
                         type="button"
                         onClick={handleDeleteClient}
                         disabled={deleting}
-                        className="min-h-[38px] px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 disabled:opacity-60 text-white text-xs font-semibold cursor-pointer"
+                        className="inline-flex items-center justify-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 disabled:opacity-60 text-white text-xs font-semibold cursor-pointer"
                       >
-                        {deleting ? 'Removendo...' : 'Confirmar exclusão'}
+                        {deleting && (
+                          <span
+                            aria-hidden="true"
+                            className="w-3.5 h-3.5 rounded-full border-2 border-white/35 border-t-white animate-spin shrink-0"
+                          />
+                        )}
+                        <span>{deleting ? 'Excluindo...' : 'Confirmar exclusão'}</span>
                       </button>
                     </div>
                   </div>

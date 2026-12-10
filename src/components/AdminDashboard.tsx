@@ -17,7 +17,9 @@ import { NewClientModal } from './NewClientModal';
 import { ClientDetailDrawer } from './ClientDetailDrawer';
 import {
   AlertIcon,
+  CheckIcon,
   ChevronRightIcon,
+  CloseIcon,
   LogoutIcon,
   PlusIcon,
   SearchIcon,
@@ -50,6 +52,15 @@ export function AdminDashboard({
   const [stageFilter, setStageFilter] = useState<StageFilter>('todos');
   const [showNewClientModal, setShowNewClientModal] = useState(false);
   const [selectedClient, setSelectedClient] = useState<ClientProfile | null>(null);
+  const [deleteSuccessNotice, setDeleteSuccessNotice] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!deleteSuccessNotice) return;
+    const timer = window.setTimeout(() => {
+      setDeleteSuccessNotice(null);
+    }, 6500);
+    return () => window.clearTimeout(timer);
+  }, [deleteSuccessNotice]);
 
   // Real-time onSnapshot subscription to all client projects
   useEffect(() => {
@@ -134,6 +145,7 @@ export function AdminDashboard({
 
   const handleClientDeleted = (_uid: string) => {
     setSelectedClient(null);
+    setDeleteSuccessNotice('Cliente e acesso excluídos permanentemente do sistema.');
   };
 
   const kpiCards: Array<{
@@ -336,6 +348,27 @@ export function AdminDashboard({
             })}
           </div>
         </section>
+
+        {/* Permanent Deletion Confirmation Notice */}
+        {deleteSuccessNotice && (
+          <div
+            role="status"
+            className="flex items-center justify-between gap-3 rounded-2xl border border-emerald-500/25 bg-emerald-50/90 dark:bg-emerald-500/10 p-4 text-sm text-emerald-700 dark:text-emerald-300"
+          >
+            <div className="flex items-start gap-3 min-w-0">
+              <CheckIcon className="w-5 h-5 shrink-0 mt-0.5" />
+              <span className="font-medium">{deleteSuccessNotice}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setDeleteSuccessNotice(null)}
+              aria-label="Fechar aviso"
+              className="inline-flex items-center justify-center min-h-[36px] min-w-[36px] rounded-lg text-emerald-700/80 dark:text-emerald-300/80 hover:text-emerald-900 dark:hover:text-emerald-100 shrink-0 cursor-pointer"
+            >
+              <CloseIcon className="w-4 h-4" />
+            </button>
+          </div>
+        )}
 
         {/* Error Alert */}
         {error && (
