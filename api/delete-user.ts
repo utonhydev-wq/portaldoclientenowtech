@@ -1,6 +1,6 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import process from 'node:process';
-import { cert, getApps, initializeApp, type App } from 'firebase-admin/app';
+import { cert, getApps, initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import { getFirestore } from 'firebase-admin/firestore';
 
@@ -26,24 +26,34 @@ function sendJson(res: VercelApiResponse, statusCode: number, payload: unknown):
   res.end(JSON.stringify(payload));
 }
 
-function getFirebaseAdminApp(): App {
-  const existingApps = getApps();
-  if (existingApps.length > 0) {
-    return existingApps[0];
+function cleanEnvValue(value: string | undefined): string {
+  return (value ?? '').trim().replace(/^["']|["']$/g, '').trim();
+}
+
+function ensureFirebaseAdminInitialized(): void {
+  if (getApps().length > 0) {
+    return;
   }
 
-  const projectId = process.env.FIREBASE_PROJECT_ID?.trim();
-  const clientEmail = process.env.FIREBASE_CLIENT_EMAIL?.trim();
-  const rawPrivateKey = process.env.FIREBASE_PRIVATE_KEY?.trim();
-  const privateKey = rawPrivateKey
-    ?.replace(/^["']|["']$/g, '')
-    .replace(/\\n/g, '\n');
+  const projectId = cleanEnvValue(process.env.FIREBASE_PROJECT_ID);
+  const clientEmail = cleanEnvValue(process.env.FIREBASE_CLIENT_EMAIL);
+  const rawKey = process.env.FIREBASE_PRIVATE_KEY;
 
-  if (!projectId || !clientEmail || !privateKey) {
-    throw new Error('FIREBASE_ADMIN_CONFIG_MISSING');
+  if (!projectId || !clientEmail || !rawKey || !rawKey.trim()) {
+    throw new Error('FIREBASE_ADMIN_ENV_MISSING');
   }
 
-  return initializeApp({
+  const privateKey = rawKey
+    .trim()
+    .replace(/^["']|["']$/g, '')
+    .replace(/\\n/g, '\n')
+    .replace(/\r\n/g, '\n');
+
+  if (!privateKey) {
+    throw new Error('FIREBASE_ADMIN_ENV_MISSING');
+  }
+
+  initializeApp({
     credential: cert({
       projectId,
       clientEmail,
@@ -52,21 +62,23 @@ function getFirebaseAdminApp(): App {
   });
 }
 
-function parseRequestBody(body: unknown): Record<string, unknown> | null {
-  if (body && typeof body === 'object' && !Array.isArray(body)) {
-    return body as Record<string, unknown>;
+function getSafeErrorMessage(err: unknown): string {
+  const rawMessage =
+    err instanceof Error && err.message
+      ? err.message
+      : typeof err === 'object' && err !== null && 'message' in err
+        ? String((err as { message?: unknown }).message || '')
+        : '';
+
+  if (!rawMessage) {
+    return 'Erro interno ao excluir cliente.';
   }
-  if (typeof body === 'string' && body.trim()) {
-    try {
-      const parsed: unknown = JSON.parse(body);
-      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-        return parsed as Record<string, unknown>;
-      }
-    } catch {
-      return null;
-    }
+
+  if (/BEGIN[A-Z ]*PRIVATE KEY/i.test(rawMessage)) {
+    return 'Formato inválido em FIREBASE_PRIVATE_KEY no servidor.';
   }
-  return null;
+
+  return rawMessage;
 }
 
 export default async function handler(
@@ -79,7 +91,7 @@ export default async function handler(
     return;
   }
 
-  const rawAuthHeader = req.headers.authorization;
+  const rawAuthHeader = req.headers.authorization ?? req.headers.Authorization;
   const authHeader = Array.isArray(rawAuthHeader) ? rawAuthHeader[0] : rawAuthHeader;
 
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
@@ -97,39 +109,35 @@ export default async function handler(
     return;
   }
 
-  let adminApp: App;
   try {
-    adminApp = getFirebaseAdminApp();
-  } catch (err) {
-    if (err instanceof Error && err.message === 'FIREBASE_ADMIN_CONFIG_MISSING') {
+    ensureFirebaseAdminInitialized();
+  } catch (err: unknown) {
+    if (err instanceof Error && err.message === 'FIREBASE_ADMIN_ENV_MISSING') {
       sendJson(res, 500, {
-        error:
-          'Serviço de exclusão não configurado no servidor. Verifique as variáveis de ambiente na Vercel.',
+        error: 'Variáveis de ambiente do Firebase Admin ausentes no servidor.',
       });
       return;
     }
-    console.error('[api/delete-user] Admin SDK initialization error');
+    console.error('[api/delete-user] Firebase Admin init failed:', err);
     sendJson(res, 500, {
-      error: 'Falha ao inicializar o serviço administrativo no servidor.',
-    });
-    return;
-  }
-
-  const adminAuth = getAuth(adminApp);
-
-  let callerUid: string;
-  try {
-    const decodedToken = await adminAuth.verifyIdToken(idToken);
-    callerUid = decodedToken.uid;
-  } catch {
-    sendJson(res, 401, {
-      error: 'Sessão inválida ou expirada. Faça login novamente e tente de novo.',
+      error: getSafeErrorMessage(err),
     });
     return;
   }
 
   try {
-    const firestore = getFirestore(adminApp);
+    let callerUid: string;
+    try {
+      const decodedToken = await getAuth().verifyIdToken(idToken);
+      callerUid = decodedToken.uid;
+    } catch {
+      sendJson(res, 401, {
+        error: 'Sessão inválida ou expirada. Faça login novamente e tente de novo.',
+      });
+      return;
+    }
+
+    const firestore = getFirestore();
     const callerDoc = await firestore.collection('users').doc(callerUid).get();
 
     if (!callerDoc.exists || callerDoc.data()?.role !== 'admin') {
@@ -139,24 +147,34 @@ export default async function handler(
       return;
     }
 
-    const parsedBody = parseRequestBody(req.body);
-    const targetUid =
-      parsedBody && typeof parsedBody.uid === 'string' ? parsedBody.uid.trim() : '';
+    let body: Record<string, unknown> = {};
+    try {
+      const parsed: unknown =
+        typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+        body = parsed as Record<string, unknown>;
+      }
+    } catch {
+      sendJson(res, 400, { error: 'Corpo da requisição JSON inválido.' });
+      return;
+    }
+
+    const uid = typeof body.uid === 'string' ? body.uid.trim() : '';
 
     if (
-      !targetUid ||
-      targetUid.length > 128 ||
-      targetUid.includes('/') ||
-      targetUid.includes('..') ||
-      /\s/.test(targetUid)
+      !uid ||
+      uid.length > 128 ||
+      uid.includes('/') ||
+      uid.includes('..') ||
+      /\s/.test(uid)
     ) {
       sendJson(res, 400, {
-        error: 'Identificador do cliente inválido.',
+        error: 'Identificador do cliente (uid) inválido.',
       });
       return;
     }
 
-    if (targetUid === callerUid) {
+    if (uid === callerUid) {
       sendJson(res, 400, {
         error: 'Não é permitido excluir a própria conta de administrador.',
       });
@@ -164,7 +182,7 @@ export default async function handler(
     }
 
     try {
-      await adminAuth.deleteUser(targetUid);
+      await getAuth().deleteUser(uid);
     } catch (authErr: unknown) {
       const code =
         typeof authErr === 'object' && authErr !== null && 'code' in authErr
@@ -175,18 +193,18 @@ export default async function handler(
       }
     }
 
-    await firestore.collection('users').doc(targetUid).delete();
+    await firestore.collection('users').doc(uid).delete();
     await firestore
       .collection('clientInternalNotes')
-      .doc(targetUid)
+      .doc(uid)
       .delete()
       .catch(() => undefined);
 
     sendJson(res, 200, { success: true });
-  } catch {
-    console.error('[api/delete-user] Error while deleting client account');
+  } catch (err: unknown) {
+    console.error('[api/delete-user] Error deleting user:', err);
     sendJson(res, 500, {
-      error: 'Não foi possível excluir o cliente no servidor. Tente novamente em instantes.',
+      error: getSafeErrorMessage(err),
     });
   }
 }

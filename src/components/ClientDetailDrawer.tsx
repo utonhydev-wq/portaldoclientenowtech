@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   type ClientProfile,
   type ProjectStage,
@@ -73,6 +73,7 @@ export function ClientDetailDrawer({
   const [error, setError] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [sendingReset, setSendingReset] = useState(false);
+  const scrollContainerRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -214,9 +215,12 @@ export function ClientDetailDrawer({
         body: JSON.stringify({ uid: client.uid }),
       });
 
-      const data = (await response.json().catch(() => null)) as
-        | { success?: boolean; error?: string }
-        | null;
+      let data: { success?: boolean; error?: string } | null = null;
+      try {
+        data = (await response.json()) as { success?: boolean; error?: string };
+      } catch {
+        data = null;
+      }
 
       if (!response.ok || !data?.success) {
         if (data?.error) {
@@ -238,7 +242,7 @@ export function ClientDetailDrawer({
           );
         }
         throw new Error(
-          `Não foi possível excluir o cliente (erro ${response.status}). Tente novamente.`
+          `Não foi possível excluir o cliente (erro HTTP ${response.status}). Verifique os logs da função na Vercel.`
         );
       }
 
@@ -254,6 +258,7 @@ export function ClientDetailDrawer({
         setError(translateFirebaseError(err));
       }
       setDeleting(false);
+      scrollContainerRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
 
@@ -376,7 +381,10 @@ export function ClientDetailDrawer({
         </div>
 
         {/* Scrollable Content */}
-        <div className="flex-1 overflow-y-auto px-5 sm:px-6 py-5 space-y-4">
+        <div
+          ref={scrollContainerRef}
+          className="flex-1 overflow-y-auto px-5 sm:px-6 py-5 space-y-4"
+        >
           {error && (
             <div
               role="alert"
