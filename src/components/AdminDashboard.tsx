@@ -247,7 +247,7 @@ export function AdminDashboard({
         </div>
       )}
 
-      <main className="relative z-10 flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 py-7 sm:py-9 space-y-6">
+      <main className="relative z-10 flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 py-7 sm:py-9 space-y-6 overflow-x-clip">
         {/* Page Heading */}
         <div className="motion-fade-up">
           <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#0F172A] dark:text-[#F1F5F9]">
@@ -258,29 +258,30 @@ export function AdminDashboard({
           </p>
         </div>
 
-        {/* KPI Summary Strip */}
+        {/* KPI Summary Strip — balanced 2-col mobile (first card spans full width) to 5-col desktop */}
         <section
           aria-label="Resumo operacional"
-          className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5 sm:gap-4"
+          className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4"
         >
-          {kpiCards.map((card) => {
+          {kpiCards.map((card, idx) => {
             const isSelected = stageFilter === card.filterValue;
             return (
               <button
                 key={card.label}
                 type="button"
+                aria-pressed={isSelected}
                 onClick={() => setStageFilter(card.filterValue)}
-                className={`surface-card relative text-left rounded-2xl p-4 sm:p-5 hover:-translate-y-0.5 hover:shadow-md active:scale-[0.985] transition-all duration-200 ease-out cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0E6BA8] ${
-                  isSelected ? card.activeRing : ''
-                }`}
+                className={`surface-card motion-btn relative text-left rounded-2xl p-4 sm:p-5 min-h-[96px] hover:-translate-y-0.5 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0E6BA8] ${
+                  idx === 0 ? 'col-span-2 sm:col-span-1' : ''
+                } ${isSelected ? card.activeRing : ''}`}
               >
-                <div className="flex items-center justify-between gap-2">
-                  <p className="text-xs font-medium text-[#475569] dark:text-slate-400 truncate">
+                <div className="flex items-start justify-between gap-2">
+                  <p className="text-xs font-medium text-[#475569] dark:text-slate-400 leading-snug">
                     {card.label}
                   </p>
                   <span
                     aria-hidden="true"
-                    className={`w-5 h-1 rounded-full shrink-0 opacity-85 ${card.indicatorBg}`}
+                    className={`mt-1 w-5 h-1 rounded-full shrink-0 opacity-90 ${card.indicatorBg}`}
                   />
                 </div>
                 <p
@@ -293,10 +294,10 @@ export function AdminDashboard({
           })}
         </section>
 
-        {/* Search & Stage Filters (mt-3, rounded-full, flex-wrap, no horizontal scroll) */}
+        {/* Search & Stage Filters (mt-3, rounded-full, flex-wrap, 44px touch targets, no horizontal scroll) */}
         <section
           aria-label="Busca e filtros de clientes"
-          className="surface-card rounded-2xl p-4 sm:p-5 transition-all duration-200"
+          className="surface-card rounded-2xl p-4 sm:p-5 transition-colors duration-200"
         >
           <div className="relative">
             <SearchIcon className="w-5 h-5 text-slate-400 dark:text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -306,7 +307,7 @@ export function AdminDashboard({
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Buscar por nome do cliente, CPF, endereço ou protocolo..."
               aria-label="Buscar clientes por nome, CPF ou local da instalação"
-              className="w-full min-h-[46px] pl-11 pr-4 py-2.5 rounded-xl bg-slate-50/90 dark:bg-[#090E1A]/80 border border-slate-200/90 dark:border-white/[0.08] text-[#0F172A] dark:text-[#F1F5F9] placeholder:text-slate-400 dark:placeholder:text-slate-500 transition-all duration-200 ease-out focus:outline-none focus:bg-white dark:focus:bg-[#090E1A] focus:border-orange-500 dark:focus:border-orange-400 focus:ring-2 focus:ring-orange-500/20"
+              className="w-full min-h-[46px] pl-11 pr-4 py-2.5 rounded-xl bg-slate-50/90 dark:bg-[#090E1A]/80 border border-slate-200/90 dark:border-white/[0.08] text-base sm:text-sm text-[#0F172A] dark:text-[#F1F5F9] placeholder:text-slate-400 dark:placeholder:text-slate-500 transition-colors duration-200 ease-out focus:outline-none focus:bg-white dark:focus:bg-[#090E1A] focus:border-orange-500 dark:focus:border-orange-400 focus:ring-2 focus:ring-orange-500/20"
             />
           </div>
 
@@ -321,8 +322,9 @@ export function AdminDashboard({
                 <button
                   key={btn.id}
                   type="button"
+                  aria-pressed={active}
                   onClick={() => setStageFilter(btn.id)}
-                  className={`motion-btn box-border overflow-hidden min-h-[38px] px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium whitespace-nowrap cursor-pointer border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0E6BA8] ${
+                  className={`motion-btn box-border min-h-[44px] px-4 py-2 rounded-full text-xs sm:text-sm font-medium cursor-pointer border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0E6BA8] ${
                     active
                       ? 'bg-[#0E6BA8] dark:bg-sky-500/20 border-[#0E6BA8] dark:border-sky-400/40 text-white dark:text-sky-300 shadow-xs'
                       : 'bg-slate-50/90 dark:bg-white/[0.03] border-slate-200/80 dark:border-white/[0.07] text-[#475569] dark:text-slate-400 hover:text-[#0F172A] dark:hover:text-slate-100 hover:border-slate-300 dark:hover:border-white/[0.15]'
@@ -352,9 +354,9 @@ export function AdminDashboard({
         {/* Client List Container */}
         <section
           aria-label="Lista de clientes cadastrados"
-          className="surface-card rounded-2xl overflow-hidden transition-all duration-200"
+          className="surface-card rounded-2xl overflow-hidden transition-colors duration-200"
         >
-          <div className="px-5 sm:px-6 py-4 border-b border-slate-200/70 dark:border-white/[0.06] flex items-center justify-between gap-3">
+          <div className="px-5 sm:px-6 py-4 border-b border-slate-200/70 dark:border-white/[0.06] flex flex-wrap items-center justify-between gap-2">
             <h2 className="font-display text-sm sm:text-base font-bold text-[#0F172A] dark:text-slate-100 tabular-nums">
               Clientes ({filteredClients.length})
             </h2>
@@ -394,9 +396,9 @@ export function AdminDashboard({
                 <button
                   type="button"
                   onClick={() => setShowNewClientModal(true)}
-                  className="motion-btn mt-6 inline-flex items-center gap-2 min-h-[46px] px-5 py-2.5 rounded-xl bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-500 hover:to-orange-500 text-white text-sm font-semibold shadow-md shadow-orange-500/20 cursor-pointer"
+                  className="motion-btn mt-6 inline-flex items-center justify-center gap-2 min-h-[46px] px-5 py-2.5 rounded-xl bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-500 hover:to-orange-500 text-white text-sm font-semibold shadow-md shadow-orange-500/20 cursor-pointer"
                 >
-                  <PlusIcon className="w-4 h-4" />
+                  <PlusIcon className="w-4 h-4 shrink-0" />
                   <span>Cadastrar primeiro cliente</span>
                 </button>
               ) : (
@@ -406,7 +408,7 @@ export function AdminDashboard({
                     setSearchQuery('');
                     setStageFilter('todos');
                   }}
-                  className="motion-btn mt-5 inline-flex items-center min-h-[44px] px-4 py-2 rounded-xl border border-slate-200/90 dark:border-white/[0.09] bg-slate-50/90 dark:bg-white/[0.03] text-sm font-medium text-[#0E6BA8] dark:text-sky-400 hover:border-sky-500/40 cursor-pointer"
+                  className="motion-btn mt-5 inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-xl border border-slate-200/90 dark:border-white/[0.09] bg-slate-50/90 dark:bg-white/[0.03] text-sm font-medium text-[#0E6BA8] dark:text-sky-400 hover:border-sky-500/40 cursor-pointer"
                 >
                   Limpar filtros
                 </button>
@@ -417,6 +419,8 @@ export function AdminDashboard({
               {filteredClients.map((client) => {
                 const current = getCurrentStage(client.etapas);
                 const progress = getProjectProgressPercent(client.etapas);
+                const completedStages = client.etapas.filter((s) => s.status === 'concluido').length;
+                const stageBadgeLabel = STAGE_DEFINITIONS[current.ordem - 1].tituloCurto;
                 const protocol = getEffectiveProtocol(client);
                 const waHref = buildClientDirectWhatsAppUrl(
                   client.telefone,
@@ -425,16 +429,37 @@ export function AdminDashboard({
 
                 return (
                   <li key={client.uid}>
-                    <div className="px-5 sm:px-6 py-4 hover:bg-slate-50/90 dark:hover:bg-white/[0.025] transition-colors duration-150 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                      {/* Main clickable area */}
+                    <div className="px-4 sm:px-6 py-4 hover:bg-slate-50/90 dark:hover:bg-white/[0.025] transition-colors duration-150 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                      {/* Client identity, stage badge & key metadata */}
                       <button
                         type="button"
                         onClick={() => setSelectedClient(client)}
-                        className="flex-1 min-w-0 text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0E6BA8] rounded-lg"
+                        className="flex-1 min-w-0 text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0E6BA8] rounded-xl py-0.5"
                       >
-                        <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
-                          <span className="font-display text-base font-bold text-[#0F172A] dark:text-slate-100">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-display text-base font-bold text-[#0F172A] dark:text-slate-100 leading-snug">
                             {client.nome}
+                          </span>
+                          <span
+                            className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border ${
+                              current.status === 'concluido'
+                                ? 'bg-emerald-500/10 border-emerald-500/25 text-emerald-700 dark:text-emerald-300'
+                                : current.status === 'em_andamento'
+                                  ? 'bg-orange-500/10 border-orange-500/25 text-orange-700 dark:text-orange-300'
+                                  : 'bg-slate-100 dark:bg-white/[0.05] border-slate-200/80 dark:border-white/[0.08] text-slate-600 dark:text-slate-300'
+                            }`}
+                          >
+                            <span
+                              aria-hidden="true"
+                              className={`w-1.5 h-1.5 rounded-full ${
+                                current.status === 'concluido'
+                                  ? 'bg-emerald-500'
+                                  : current.status === 'em_andamento'
+                                    ? 'bg-orange-500'
+                                    : 'bg-slate-400'
+                              }`}
+                            />
+                            <span>{stageBadgeLabel}</span>
                           </span>
                           {client.potenciaKit && (
                             <span className="text-xs font-semibold text-[#0E6BA8] dark:text-sky-400 tabular-nums">
@@ -443,66 +468,73 @@ export function AdminDashboard({
                           )}
                         </div>
 
-                        <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[#475569] dark:text-slate-400">
-                          <span>{client.localInstalacao || 'Endereço pendente'}</span>
-                          {client.cpf && (
-                            <>
-                              <span aria-hidden="true" className="text-slate-300 dark:text-white/15">·</span>
-                              <span className="font-mono tabular-nums">CPF {client.cpf}</span>
-                            </>
-                          )}
+                        <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#475569] dark:text-slate-400">
+                          <span className="break-words">
+                            {client.localInstalacao || 'Endereço pendente'}
+                          </span>
                           {client.dataFechamento && (
                             <>
                               <span aria-hidden="true" className="text-slate-300 dark:text-white/15">·</span>
                               <span className="tabular-nums">
-                                Fechamento {formatDateBR(client.dataFechamento)}
+                                Fechamento{' '}
+                                <strong className="font-medium text-[#0F172A] dark:text-slate-300">
+                                  {formatDateBR(client.dataFechamento)}
+                                </strong>
                               </span>
                             </>
                           )}
                           {protocol && (
                             <>
                               <span aria-hidden="true" className="text-slate-300 dark:text-white/15">·</span>
-                              <span className="font-mono tabular-nums">Prot. {protocol}</span>
+                              <span className="font-mono tabular-nums text-[#0E6BA8] dark:text-sky-400">
+                                Prot. {protocol}
+                              </span>
+                            </>
+                          )}
+                          {client.cpf && (
+                            <>
+                              <span aria-hidden="true" className="text-slate-300 dark:text-white/15">·</span>
+                              <span className="font-mono tabular-nums">CPF {client.cpf}</span>
                             </>
                           )}
                         </div>
                       </button>
 
-                      {/* Stage status, progress, and quick actions */}
+                      {/* Mini progress (X/5) + direct actions */}
                       <div className="flex flex-wrap sm:flex-nowrap items-center justify-between lg:justify-end gap-3 sm:gap-4 shrink-0">
-                        <div className="min-w-[170px]">
+                        <div className="w-full sm:w-44">
                           <div className="flex items-center justify-between gap-2 text-xs">
-                            <span
-                              className={`font-semibold ${
-                                current.status === 'concluido'
-                                  ? 'text-emerald-600 dark:text-emerald-400'
-                                  : current.status === 'em_andamento'
-                                    ? 'text-orange-600 dark:text-amber-400'
-                                    : 'text-slate-500 dark:text-slate-400'
-                              }`}
-                            >
-                              {current.ordem}. {STAGE_DEFINITIONS[current.ordem - 1].tituloCurto}
+                            <span className="text-[#475569] dark:text-slate-400">
+                              {getStageStatusLabel(current.status)}
                             </span>
                             <span className="font-mono font-semibold tabular-nums text-[#0F172A] dark:text-slate-200">
-                              {progress}%
+                              {completedStages}/5
                             </span>
                           </div>
-                          <div className="mt-1.5 h-1.5 w-full rounded-full bg-slate-200/80 dark:bg-white/[0.07] overflow-hidden">
+                          <div
+                            role="progressbar"
+                            aria-valuenow={progress}
+                            aria-valuemin={0}
+                            aria-valuemax={100}
+                            aria-label={`Progresso de ${client.nome}`}
+                            className="mt-1.5 h-1.5 w-full rounded-full bg-slate-200/80 dark:bg-white/[0.07] overflow-hidden"
+                          >
                             <div
                               className={`h-full w-full origin-left rounded-full transition-transform duration-300 ease-out ${
                                 progress === 100
                                   ? 'bg-gradient-to-r from-emerald-500 to-emerald-400'
-                                  : 'bg-gradient-to-r from-orange-500 to-amber-500'
+                                  : 'bg-gradient-to-r from-emerald-500 via-amber-500 to-orange-500'
                               }`}
                               style={{
                                 transform: `scaleX(${progress / 100})`,
                               }}
                             />
                           </div>
-                          <p className="mt-1 text-[11px] text-[#475569] dark:text-slate-400">
-                            {getStageStatusLabel(current.status)}
-                            {current.dataAtualizacao ? ` · ${formatDateBR(current.dataAtualizacao)}` : ''}
-                          </p>
+                          {current.dataAtualizacao && (
+                            <p className="mt-1 text-[11px] text-[#475569] dark:text-slate-400 tabular-nums">
+                              Atualizado em {formatDateBR(current.dataAtualizacao)}
+                            </p>
+                          )}
                         </div>
 
                         <div className="flex items-center gap-2 shrink-0">
@@ -522,7 +554,7 @@ export function AdminDashboard({
                           <button
                             type="button"
                             onClick={() => setSelectedClient(client)}
-                            className="motion-btn box-border overflow-hidden inline-flex items-center justify-center gap-1 min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-200/90 dark:border-white/[0.08] bg-slate-50/90 dark:bg-white/[0.03] text-xs sm:text-sm font-semibold text-[#0F172A] dark:text-slate-100 hover:border-slate-300 dark:hover:border-white/[0.16] whitespace-nowrap cursor-pointer"
+                            className="motion-btn box-border inline-flex items-center justify-center gap-1 min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-200/90 dark:border-white/[0.08] bg-slate-50/90 dark:bg-white/[0.03] text-xs sm:text-sm font-semibold text-[#0F172A] dark:text-slate-100 hover:border-slate-300 dark:hover:border-white/[0.16] cursor-pointer"
                           >
                             <span>Gerenciar</span>
                             <ChevronRightIcon className="w-4 h-4 shrink-0" />

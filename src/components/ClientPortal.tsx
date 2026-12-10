@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   type ClientProfile,
+  type StageId,
   NOWTECH_WHATSAPP_DISPLAY,
   STAGE_DEFINITIONS,
   getCurrentStage,
@@ -17,6 +18,7 @@ import { ThemeToggle } from './ThemeToggle';
 import { ChangePasswordModal } from './ChangePasswordModal';
 import {
   CheckIcon,
+  ChevronRightIcon,
   ClockIcon,
   KeyIcon,
   LogoutIcon,
@@ -29,6 +31,12 @@ interface ClientPortalProps {
   isOnline: boolean;
   onToggleTheme: () => void;
   onLogout: () => Promise<void>;
+}
+
+function formatShortDateBR(isoDate: string): string {
+  const full = formatDateBR(isoDate);
+  // DD/MM/YYYY -> DD/MM
+  return full.length >= 5 ? full.slice(0, 5) : full;
 }
 
 export function ClientPortal({
@@ -48,11 +56,33 @@ export function ClientPortal({
   const firstName = profile.nome.trim().split(/\s+/)[0] || profile.nome;
   const whatsappUrl = buildSupportWhatsAppUrl(profile.nome, currentStage.titulo);
 
+  // Only the active ("em_andamento") stage starts expanded by default
+  const defaultExpandedId: StageId | null =
+    stages.find((s) => s.status === 'em_andamento')?.id ?? currentStage.id;
+
+  const [expandedStages, setExpandedStages] = useState<Partial<Record<StageId, boolean>>>(() =>
+    defaultExpandedId ? { [defaultExpandedId]: true } : {}
+  );
+
+  // Keep the active stage focused when Firestore updates the client's stage in real time
+  useEffect(() => {
+    if (defaultExpandedId) {
+      setExpandedStages({ [defaultExpandedId]: true });
+    }
+  }, [defaultExpandedId]);
+
+  const toggleStage = (stageId: StageId) => {
+    setExpandedStages((prev) => ({
+      ...prev,
+      [stageId]: !prev[stageId],
+    }));
+  };
+
   return (
-    <div className="relative min-h-[100dvh] flex flex-col bg-[#F8FAFC] dark:bg-[#090E1A] text-[#0F172A] dark:text-[#F1F5F9] transition-colors duration-200 ease-out">
+    <div className="relative min-h-[100dvh] flex flex-col bg-[#F8FAFC] dark:bg-[#090E1A] text-[#0F172A] dark:text-[#F1F5F9] overflow-x-clip transition-colors duration-200 ease-out">
       <AmbientBackdrop />
 
-      {/* Quiet Chrome Sticky Glass Header */}
+      {/* Quiet Chrome Sticky Glass Header (preserved intact) */}
       <header className="sticky top-0 z-30 w-full backdrop-blur-md bg-white/80 dark:bg-[#0B1120]/80 border-b border-slate-200/70 dark:border-white/[0.06] transition-colors duration-200">
         <div className="max-w-5xl mx-auto px-3 sm:px-6 py-3 flex items-center justify-between gap-2">
           <div className="flex items-center gap-3 shrink-0">
@@ -96,7 +126,7 @@ export function ClientPortal({
         {/* Project Summary Card */}
         <section
           aria-labelledby="project-summary-heading"
-          className="motion-fade-up surface-card rounded-3xl p-6 sm:p-8 transition-all duration-200"
+          className="motion-fade-up surface-card rounded-3xl p-6 sm:p-8 transition-colors duration-200"
         >
           <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
             <div className="min-w-0">
@@ -114,7 +144,7 @@ export function ClientPortal({
             <button
               type="button"
               onClick={() => setShowChangePassword(true)}
-              className="motion-btn box-border overflow-hidden inline-flex items-center justify-center gap-1.5 self-start min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-200/80 dark:border-white/[0.08] bg-slate-50/90 dark:bg-white/[0.03] text-xs sm:text-sm font-medium text-[#475569] dark:text-slate-300 hover:text-[#0F172A] dark:hover:text-white hover:border-slate-300 dark:hover:border-white/[0.16] whitespace-nowrap shrink-0 cursor-pointer"
+              className="motion-btn box-border inline-flex items-center justify-center gap-1.5 self-start min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-200/80 dark:border-white/[0.08] bg-slate-50/90 dark:bg-white/[0.03] text-xs sm:text-sm font-medium text-[#475569] dark:text-slate-300 hover:text-[#0F172A] dark:hover:text-white hover:border-slate-300 dark:hover:border-white/[0.16] shrink-0 cursor-pointer"
             >
               <KeyIcon className="w-4 h-4 shrink-0" />
               <span>Alterar minha senha</span>
@@ -124,7 +154,7 @@ export function ClientPortal({
           {/* Progress Bar & Active Stage Highlight */}
           <div className="mt-6 pt-6 border-t border-slate-200/70 dark:border-white/[0.06]">
             <div className="flex flex-wrap items-end justify-between gap-3">
-              <div>
+              <div className="min-w-0">
                 <p className="text-xs font-medium text-[#475569] dark:text-slate-400">
                   Etapa atual
                 </p>
@@ -160,7 +190,7 @@ export function ClientPortal({
                 className={`h-full w-full origin-left rounded-full transition-transform duration-300 ease-out ${
                   progressPercent === 100
                     ? 'bg-gradient-to-r from-emerald-500 to-emerald-400'
-                    : 'bg-gradient-to-r from-orange-500 via-[#F97316] to-amber-500'
+                    : 'bg-gradient-to-r from-emerald-500 via-amber-500 to-orange-500'
                 }`}
                 style={{
                   transform: `scaleX(${progressPercent / 100})`,
@@ -209,10 +239,14 @@ export function ClientPortal({
           </dl>
         </section>
 
-        {/* 5-Stage Soft Elevated Timeline Cards */}
-        <section aria-labelledby="timeline-heading" className="space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 px-1">
-            <div>
+        {/* Dynamic Connected Vertical Accordion Timeline */}
+        <section
+          aria-labelledby="timeline-heading"
+          className="surface-card rounded-3xl p-5 sm:p-7 transition-colors duration-200"
+        >
+          {/* Timeline Header */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="min-w-0">
               <h2
                 id="timeline-heading"
                 className="font-display text-lg sm:text-xl font-bold tracking-tight text-[#0F172A] dark:text-[#F1F5F9]"
@@ -220,141 +254,275 @@ export function ClientPortal({
                 Linha do Tempo do Projeto
               </h2>
               <p className="mt-0.5 text-sm text-[#475569] dark:text-slate-400">
-                As 5 etapas oficiais da NowTech Energia Solar até o sistema gerar créditos.
+                Toque em qualquer etapa para ver os detalhes e atualizações.
               </p>
             </div>
-            {profile.dataFechamento && (
-              <p className="text-xs text-[#475569] dark:text-slate-400 tabular-nums shrink-0">
-                Contrato fechado em{' '}
-                <span className="font-semibold text-[#0F172A] dark:text-slate-200">
-                  {formatDateBR(profile.dataFechamento)}
+
+            <div className="flex flex-wrap items-center gap-2.5 sm:justify-end shrink-0">
+              <span
+                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold tabular-nums border ${
+                  progressPercent === 100
+                    ? 'bg-emerald-500/10 border-emerald-500/25 text-emerald-700 dark:text-emerald-300'
+                    : 'bg-orange-500/10 border-orange-500/25 text-orange-700 dark:text-orange-300'
+                }`}
+              >
+                <span
+                  aria-hidden="true"
+                  className={`w-1.5 h-1.5 rounded-full ${
+                    progressPercent === 100 ? 'bg-emerald-500' : 'bg-orange-500'
+                  }`}
+                />
+                <span>Etapa {currentStage.ordem} de 5</span>
+              </span>
+
+              {profile.dataFechamento && (
+                <span className="text-xs text-[#475569] dark:text-slate-400 tabular-nums">
+                  Contrato em{' '}
+                  <strong className="font-semibold text-[#0F172A] dark:text-slate-200">
+                    {formatDateBR(profile.dataFechamento)}
+                  </strong>
                 </span>
-              </p>
-            )}
+              )}
+            </div>
           </div>
 
-          <ol className="space-y-3.5">
+          {/* Slim Overall Progress Bar */}
+          <div
+            role="progressbar"
+            aria-valuenow={progressPercent}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-label="Avanço na linha do tempo"
+            className="mt-4 h-1.5 sm:h-2 w-full rounded-full bg-slate-200/80 dark:bg-white/[0.07] overflow-hidden"
+          >
+            <div
+              className={`h-full w-full origin-left rounded-full transition-transform duration-300 ease-out ${
+                progressPercent === 100
+                  ? 'bg-gradient-to-r from-emerald-500 to-emerald-400'
+                  : 'bg-gradient-to-r from-emerald-500 via-amber-500 to-orange-500'
+              }`}
+              style={{
+                transform: `scaleX(${progressPercent / 100})`,
+              }}
+            />
+          </div>
+
+          {/* Connected Vertical 5-Stage Accordion */}
+          <ol className="mt-6">
             {stages.map((stage, index) => {
               const def = STAGE_DEFINITIONS[index];
               const isDone = stage.status === 'concluido';
               const isActive = stage.status === 'em_andamento';
+              const isPending = stage.status === 'pendente';
+              const isLast = index === stages.length - 1;
+              const isExpanded = Boolean(expandedStages[stage.id]);
               const stageProtocol = stage.id === 'homologacao' ? protocolNumber : '';
-
-              const cardStyle = isActive
-                ? 'bg-white dark:bg-[#111827] border border-orange-500/35 dark:border-orange-400/30 ring-2 ring-orange-500/12 dark:ring-orange-400/15 shadow-[0_8px_28px_-14px_rgba(249,115,22,0.28)] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06),0_12px_32px_-16px_rgba(0,0,0,0.6)]'
-                : isDone
-                  ? 'surface-card'
-                  : 'bg-white/75 dark:bg-[#111827]/65 border border-slate-200/75 dark:border-white/[0.06] dark:ring-1 dark:ring-inset dark:ring-white/[0.02]';
+              const panelId = `stage-panel-${stage.id}`;
+              const shortDate = stage.dataAtualizacao
+                ? formatShortDateBR(stage.dataAtualizacao)
+                : '';
 
               return (
-                <li
-                  key={stage.id}
-                  className={`rounded-2xl p-5 sm:p-6 transition-all duration-200 ease-out ${cardStyle}`}
-                >
-                  <div className="flex items-start gap-4">
-                    {/* Step Marker */}
+                <li key={stage.id} className="relative flex gap-3 sm:gap-4">
+                  {/* Connected Vertical Rail Column */}
+                  <div className="flex flex-col items-center shrink-0 pt-2.5 sm:pt-3">
+                    {isDone ? (
+                      <span
+                        aria-hidden="true"
+                        className="relative z-10 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-emerald-500/15 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 ring-1 ring-emerald-500/35 flex items-center justify-center shrink-0"
+                      >
+                        <CheckIcon className="w-4 h-4" />
+                      </span>
+                    ) : isActive ? (
+                      <span
+                        aria-hidden="true"
+                        className="relative z-10 w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center shrink-0"
+                      >
+                        <span className="stage-pulse-ring absolute inset-0 rounded-full bg-orange-500/40 dark:bg-orange-400/35" />
+                        <span className="relative w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-gradient-to-br from-orange-500 to-orange-600 text-white shadow-sm shadow-orange-500/35 flex items-center justify-center">
+                          <ClockIcon className="w-4 h-4" />
+                        </span>
+                      </span>
+                    ) : (
+                      <span
+                        aria-hidden="true"
+                        className="relative z-10 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-slate-100/90 dark:bg-white/[0.04] border border-slate-300/80 dark:border-white/[0.12] flex items-center justify-center shrink-0"
+                      >
+                        <span className="w-2 h-2 rounded-full bg-slate-300 dark:bg-slate-600" />
+                      </span>
+                    )}
+
+                    {/* Vertical connector line to next stage */}
+                    {!isLast && (
+                      <span
+                        aria-hidden="true"
+                        className={
+                          isDone
+                            ? 'w-0.5 flex-1 min-h-[20px] my-1.5 rounded-full bg-emerald-500/35 dark:bg-emerald-400/30'
+                            : isActive
+                              ? 'w-0.5 flex-1 min-h-[20px] my-1.5 rounded-full bg-gradient-to-b from-orange-500/50 to-slate-200 dark:from-orange-400/45 dark:to-white/[0.1]'
+                              : 'w-0 flex-1 min-h-[20px] my-1.5 border-l-2 border-dashed border-slate-200 dark:border-white/[0.1]'
+                        }
+                      />
+                    )}
+                  </div>
+
+                  {/* Stage Card / Accordion Row */}
+                  <div className={`flex-1 min-w-0 ${isLast ? 'pb-0' : 'pb-3'}`}>
                     <div
-                      className={`w-10 h-10 rounded-xl flex items-center justify-center font-display text-sm font-bold tabular-nums shrink-0 transition-all duration-200 ${
-                        isDone
-                          ? 'bg-emerald-500/12 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 ring-1 ring-emerald-500/25'
-                          : isActive
-                            ? 'bg-gradient-to-br from-orange-500 to-orange-600 text-white shadow-md shadow-orange-500/25'
-                            : 'bg-slate-100/90 dark:bg-white/[0.04] text-slate-500 dark:text-slate-400 ring-1 ring-slate-200/80 dark:ring-white/[0.07]'
+                      className={`relative overflow-hidden rounded-2xl border transition-colors duration-200 ${
+                        isActive
+                          ? 'bg-white dark:bg-[#141E33] border-orange-500/40 dark:border-orange-400/35 ring-2 ring-orange-500/12 dark:ring-orange-400/15 shadow-[0_8px_28px_-14px_rgba(249,115,22,0.25)] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06),0_12px_28px_-16px_rgba(0,0,0,0.55)]'
+                          : isDone
+                            ? 'bg-slate-50/75 dark:bg-white/[0.025] border-slate-200/80 dark:border-white/[0.07] hover:border-slate-300/90 dark:hover:border-white/[0.14]'
+                            : 'bg-slate-50/45 dark:bg-white/[0.015] border-slate-200/65 dark:border-white/[0.05] hover:border-slate-300/80 dark:hover:border-white/[0.12]'
                       }`}
                     >
-                      {isDone ? (
-                        <CheckIcon className="w-5 h-5" />
-                      ) : isActive ? (
-                        <ClockIcon className="w-5 h-5" />
-                      ) : (
-                        <span>0{stage.ordem}</span>
-                      )}
-                    </div>
-
-                    {/* Step Content */}
-                    <div className="flex-1 min-w-0">
-                      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-                        <h3
-                          className={`font-display text-base sm:text-lg font-bold tracking-tight ${
-                            isActive || isDone
-                              ? 'text-[#0F172A] dark:text-[#F1F5F9]'
-                              : 'text-slate-600 dark:text-slate-400'
-                          }`}
-                        >
-                          {def.titulo}
-                        </h3>
-
-                        <div className="flex items-center gap-2 text-xs font-semibold">
+                      {/* Clickable Accordion Header (min 44px touch target) */}
+                      <button
+                        type="button"
+                        onClick={() => toggleStage(stage.id)}
+                        aria-expanded={isExpanded}
+                        aria-controls={panelId}
+                        className="w-full min-h-[52px] sm:min-h-[56px] px-4 py-3 flex items-center justify-between gap-3 text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#0E6BA8] rounded-2xl"
+                      >
+                        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
                           <span
-                            className={
-                              isDone
-                                ? 'text-emerald-600 dark:text-emerald-400'
-                                : isActive
-                                  ? 'text-orange-600 dark:text-amber-400'
-                                  : 'text-slate-500 dark:text-slate-500'
-                            }
+                            className={`font-mono text-xs font-semibold tabular-nums shrink-0 ${
+                              isActive
+                                ? 'text-orange-600 dark:text-orange-400'
+                                : isDone
+                                  ? 'text-emerald-600 dark:text-emerald-400'
+                                  : 'text-slate-400 dark:text-slate-500'
+                            }`}
                           >
-                            {getStageStatusLabel(stage.status)}
+                            0{stage.ordem}
                           </span>
-                          {stage.dataAtualizacao && (
-                            <>
-                              <span aria-hidden="true" className="text-slate-300 dark:text-white/15">
-                                ·
-                              </span>
-                              <span className="font-mono font-normal text-[#475569] dark:text-slate-400 tabular-nums">
-                                {formatDateBR(stage.dataAtualizacao)}
-                              </span>
-                            </>
-                          )}
+                          <h3
+                            className={`font-display text-sm sm:text-base font-bold tracking-tight leading-snug ${
+                              isActive || isDone
+                                ? 'text-[#0F172A] dark:text-[#F1F5F9]'
+                                : 'text-slate-600 dark:text-slate-400'
+                            }`}
+                          >
+                            {def.titulo}
+                          </h3>
+                        </div>
+
+                        <div className="flex items-center gap-2 shrink-0">
+                          <span
+                            className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] sm:text-xs font-semibold tabular-nums ${
+                              isDone
+                                ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'
+                                : isActive
+                                  ? 'bg-orange-500/12 text-orange-700 dark:text-orange-300'
+                                  : 'bg-slate-200/70 dark:bg-white/[0.05] text-slate-600 dark:text-slate-400'
+                            }`}
+                          >
+                            <span>
+                              {isDone
+                                ? 'Concluída'
+                                : isActive
+                                  ? getStageStatusLabel(stage.status)
+                                  : 'Pendente'}
+                            </span>
+                            {shortDate && !isActive && (
+                              <span className="opacity-80">· {shortDate}</span>
+                            )}
+                          </span>
+
+                          <ChevronRightIcon
+                            className={`w-4 h-4 shrink-0 transition-transform duration-200 ease-out ${
+                              isActive
+                                ? 'text-orange-500 dark:text-orange-400'
+                                : isPending
+                                  ? 'text-slate-400 dark:text-slate-500'
+                                  : 'text-slate-500 dark:text-slate-400'
+                            } ${isExpanded ? 'rotate-90' : 'rotate-0'}`}
+                          />
+                        </div>
+                      </button>
+
+                      {/* Smooth Collapsible Body */}
+                      <div
+                        id={panelId}
+                        data-open={isExpanded ? 'true' : 'false'}
+                        className="accordion-panel"
+                      >
+                        <div className="accordion-panel-inner">
+                          <div className="px-4 pb-4 pt-1 border-t border-slate-200/60 dark:border-white/[0.06] space-y-3">
+                            {stage.dataAtualizacao && (
+                              <p className="pt-2 text-xs text-[#475569] dark:text-slate-400 tabular-nums">
+                                Última atualização:{' '}
+                                <span className="font-mono font-semibold text-[#0F172A] dark:text-slate-200">
+                                  {formatDateBR(stage.dataAtualizacao)}
+                                </span>
+                              </p>
+                            )}
+
+                            <p
+                              className={`${
+                                stage.dataAtualizacao ? '' : 'pt-2'
+                              } text-sm text-[#475569] dark:text-slate-300 leading-relaxed`}
+                            >
+                              {stage.id === 'homologacao' ? (
+                                <>
+                                  Protocolo do projeto elétrico e documentação junto à distribuidora. Prazo estimado de análise e aprovação:{' '}
+                                  <strong className="font-semibold text-[#0F172A] dark:text-slate-100">
+                                    até 45 dias
+                                  </strong>
+                                  .
+                                </>
+                              ) : stage.id === 'instalacao' ? (
+                                <>
+                                  Agendamento e execução da instalação física dos módulos e inversor seguindo a{' '}
+                                  <strong className="font-semibold text-[#0F172A] dark:text-slate-100">
+                                    ordem de fechamento de cada cliente
+                                  </strong>
+                                  .
+                                </>
+                              ) : stage.id === 'vistoria_neoenergia' ? (
+                                <>
+                                  Solicitação de vistoria à distribuidora para inspeção e troca pelo medidor bidirecional. Prazo regulamentar de{' '}
+                                  <strong className="font-semibold text-[#0F172A] dark:text-slate-100">
+                                    até 5 dias úteis
+                                  </strong>{' '}
+                                  para ida ao local (baixa tensão).
+                                </>
+                              ) : (
+                                def.descricao
+                              )}
+                            </p>
+
+                            {stageProtocol && (
+                              <div className="text-xs sm:text-sm text-[#0E6BA8] dark:text-sky-400 font-medium">
+                                Protocolo registrado:{' '}
+                                <span className="font-mono font-semibold tabular-nums break-all">
+                                  {stageProtocol}
+                                </span>
+                              </div>
+                            )}
+
+                            {stage.observacao.trim() && (
+                              <div className="rounded-xl bg-slate-50/95 dark:bg-[#090E1A]/80 border border-slate-200/80 dark:border-white/[0.07] px-3.5 py-3 text-sm text-[#0F172A] dark:text-slate-200">
+                                <span className="block text-xs font-semibold text-[#0E6BA8] dark:text-sky-400 mb-1">
+                                  Atualização da Central NowTech
+                                </span>
+                                <p className="leading-relaxed whitespace-pre-line">
+                                  {stage.observacao}
+                                </p>
+                              </div>
+                            )}
+                          </div>
                         </div>
                       </div>
 
-                      <p className="mt-1.5 text-sm text-[#475569] dark:text-slate-400 leading-relaxed">
-                        {stage.id === 'homologacao' ? (
-                          <>
-                            Protocolo do projeto elétrico e documentação junto à distribuidora. Prazo estimado de análise e aprovação:{' '}
-                            <strong className="font-semibold text-[#0F172A] dark:text-slate-200">
-                              até 45 dias
-                            </strong>
-                            .
-                          </>
-                        ) : stage.id === 'instalacao' ? (
-                          <>
-                            Agendamento e execução da instalação física dos módulos e inversor seguindo a{' '}
-                            <strong className="font-semibold text-[#0F172A] dark:text-slate-200">
-                              ordem de fechamento de cada cliente
-                            </strong>
-                            .
-                          </>
-                        ) : stage.id === 'vistoria_neoenergia' ? (
-                          <>
-                            Solicitação de vistoria à distribuidora para inspeção e troca pelo medidor bidirecional. Prazo regulamentar de{' '}
-                            <strong className="font-semibold text-[#0F172A] dark:text-slate-200">
-                              até 5 dias úteis
-                            </strong>{' '}
-                            para ida ao local (baixa tensão).
-                          </>
-                        ) : (
-                          def.descricao
-                        )}
-                      </p>
-
-                      {stageProtocol && (
-                        <div className="mt-3 text-xs sm:text-sm text-[#0E6BA8] dark:text-sky-400 font-medium">
-                          Protocolo registrado:{' '}
-                          <span className="font-mono font-semibold tabular-nums">
-                            {stageProtocol}
-                          </span>
-                        </div>
-                      )}
-
-                      {stage.observacao.trim() && (
-                        <div className="mt-3.5 rounded-xl bg-slate-50/90 dark:bg-[#090E1A]/70 border border-slate-200/80 dark:border-white/[0.07] px-4 py-3 text-sm text-[#0F172A] dark:text-slate-200">
-                          <span className="block text-xs font-semibold text-[#0E6BA8] dark:text-sky-400 mb-1">
-                            Atualização da Central NowTech
-                          </span>
-                          <p className="leading-relaxed whitespace-pre-line">{stage.observacao}</p>
-                        </div>
+                      {/* Thin bottom highlight accent bar on active stage */}
+                      {isActive && (
+                        <div
+                          aria-hidden="true"
+                          className="h-1 w-full bg-gradient-to-r from-orange-500 via-amber-500 to-orange-400"
+                        />
                       )}
                     </div>
                   </div>
@@ -367,7 +535,7 @@ export function ClientPortal({
         {/* Direct WhatsApp Support Card */}
         <section
           aria-labelledby="support-heading"
-          className="surface-card rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-all duration-200"
+          className="surface-card rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-colors duration-200"
         >
           <div className="min-w-0">
             <h2
@@ -389,7 +557,7 @@ export function ClientPortal({
             href={whatsappUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="motion-btn box-border overflow-hidden inline-flex items-center justify-center gap-2.5 min-h-[46px] px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-500 hover:brightness-105 text-white text-sm font-semibold shadow-md shadow-emerald-600/20 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500"
+            className="motion-btn box-border inline-flex items-center justify-center gap-2.5 min-h-[46px] px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-500 hover:brightness-105 text-white text-sm font-semibold shadow-md shadow-emerald-600/20 text-center shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500"
           >
             <WhatsAppIcon className="w-5 h-5 shrink-0" />
             <span>Chamar no WhatsApp</span>
@@ -404,10 +572,10 @@ export function ClientPortal({
         rel="noopener noreferrer"
         aria-label="Atendimento NowTech pelo WhatsApp"
         title="Falar com a NowTech no WhatsApp"
-        className="motion-btn fixed right-4 sm:right-6 safe-floating-bottom z-40 inline-flex items-center justify-center gap-2 min-h-[52px] min-w-[52px] px-4 rounded-full bg-gradient-to-r from-emerald-600 to-emerald-500 hover:brightness-105 text-white shadow-lg shadow-emerald-600/30 dark:shadow-emerald-950/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500"
+        className="motion-btn fixed right-4 sm:right-6 safe-floating-bottom z-30 inline-flex items-center justify-center gap-2 min-h-[52px] min-w-[52px] px-4 rounded-full bg-gradient-to-r from-emerald-600 to-emerald-500 hover:brightness-105 text-white shadow-lg shadow-emerald-600/30 dark:shadow-emerald-950/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500"
       >
         <WhatsAppIcon className="w-6 h-6 shrink-0" />
-        <span className="hidden sm:inline text-sm font-semibold whitespace-nowrap">
+        <span className="hidden sm:inline text-sm font-semibold">
           WhatsApp
         </span>
       </a>
@@ -418,3 +586,4 @@ export function ClientPortal({
     </div>
   );
 }
+
