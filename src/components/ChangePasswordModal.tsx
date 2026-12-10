@@ -56,11 +56,11 @@ export function ChangePasswordModal({ onClose }: ChangePasswordModalProps) {
       role="dialog"
       aria-modal="true"
       aria-labelledby="change-password-title"
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#0B1220]/70 p-0 sm:p-4"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#090E1A]/75 backdrop-blur-xs p-0 sm:p-4"
       onClick={onClose}
     >
       <div
-        className="motion-fade-up w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl bg-white dark:bg-[#111C2E] border border-[#E2E8F0] dark:border-[#1E293B] p-6 safe-pb"
+        className="motion-fade-up surface-card w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-6 sm:p-7 safe-pb"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-4">
@@ -71,7 +71,7 @@ export function ChangePasswordModal({ onClose }: ChangePasswordModalProps) {
             >
               Alterar minha senha
             </h2>
-            <p className="mt-0.5 text-xs sm:text-sm text-[#475569] dark:text-[#94A3B8]">
+            <p className="mt-0.5 text-xs sm:text-sm text-[#475569] dark:text-slate-400">
               Troque a senha inicial fornecida pela Central por uma senha pessoal.
             </p>
           </div>
@@ -79,7 +79,7 @@ export function ChangePasswordModal({ onClose }: ChangePasswordModalProps) {
             type="button"
             onClick={onClose}
             aria-label="Fechar"
-            className="motion-btn inline-flex items-center justify-center min-h-[44px] min-w-[44px] -mr-2 -mt-2 rounded-xl text-[#475569] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F1F5F9] cursor-pointer"
+            className="motion-btn inline-flex items-center justify-center min-h-[44px] min-w-[44px] -mr-2 -mt-2 rounded-xl text-slate-400 hover:text-[#0F172A] dark:hover:text-white cursor-pointer"
           >
             <CloseIcon className="w-5 h-5" />
           </button>
@@ -89,7 +89,7 @@ export function ChangePasswordModal({ onClose }: ChangePasswordModalProps) {
           <div className="mt-5 space-y-4">
             <div
               role="status"
-              className="flex items-start gap-3 rounded-xl border border-[#16A34A]/30 bg-[#16A34A]/10 p-4 text-sm text-[#15803D] dark:text-[#4ADE80]"
+              className="flex items-start gap-3 rounded-2xl border border-emerald-500/25 bg-emerald-50/90 dark:bg-emerald-500/10 p-4 text-sm text-emerald-700 dark:text-emerald-300"
             >
               <CheckIcon className="w-5 h-5 shrink-0 mt-0.5" />
               <span>Senha atualizada com sucesso. Use a nova senha no próximo acesso.</span>
@@ -97,7 +97,7 @@ export function ChangePasswordModal({ onClose }: ChangePasswordModalProps) {
             <button
               type="button"
               onClick={onClose}
-              className="motion-btn w-full min-h-[46px] px-4 py-2.5 rounded-xl bg-[#0E6BA8] hover:bg-[#0B5A8E] text-white text-sm font-semibold cursor-pointer"
+              className="motion-btn w-full min-h-[46px] px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#0E6BA8] to-[#0B5A8E] hover:brightness-110 text-white text-sm font-semibold cursor-pointer"
             >
               Concluir
             </button>
@@ -107,7 +107,7 @@ export function ChangePasswordModal({ onClose }: ChangePasswordModalProps) {
             {error && (
               <div
                 role="alert"
-                className="flex items-start gap-2.5 rounded-xl border border-red-200 dark:border-red-900/60 bg-red-50 dark:bg-red-950/40 p-3.5 text-sm text-red-700 dark:text-red-300"
+                className="flex items-start gap-2.5 rounded-2xl border border-red-200/90 dark:border-red-500/25 bg-red-50/90 dark:bg-red-500/10 p-3.5 text-sm text-red-700 dark:text-red-300"
               >
                 <AlertIcon className="w-5 h-5 shrink-0 mt-0.5" />
                 <span>{error}</span>
@@ -117,7 +117,7 @@ export function ChangePasswordModal({ onClose }: ChangePasswordModalProps) {
             <div>
               <label
                 htmlFor="cp-current"
-                className="block text-sm font-medium text-[#0F172A] dark:text-[#F1F5F9] mb-1.5"
+                className="block text-sm font-medium text-[#0F172A] dark:text-slate-200 mb-1.5"
               >
                 Senha atual
               </label>
@@ -130,13 +130,13 @@ export function ChangePasswordModal({ onClose }: ChangePasswordModalProps) {
                   value={currentPassword}
                   onChange={(e) => setCurrentPassword(e.target.value)}
                   placeholder="Digite sua senha atual"
-                  className="w-full min-h-[46px] pl-3.5 pr-12 py-2 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1220] border border-[#CBD5E1] dark:border-[#1E293B] text-[#0F172A] dark:text-[#F1F5F9] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#0E6BA8]"
+                  className="w-full min-h-[46px] pl-3.5 pr-12 py-2 rounded-xl bg-slate-50/90 dark:bg-[#090E1A]/80 border border-slate-200/90 dark:border-white/[0.09] text-[#0F172A] dark:text-[#F1F5F9] placeholder:text-slate-400 dark:placeholder:text-slate-500 transition-all duration-200 focus:outline-none focus:bg-white dark:focus:bg-[#090E1A] focus:border-orange-500 dark:focus:border-orange-400 focus:ring-2 focus:ring-orange-500/20"
                 />
                 <button
                   type="button"
                   onClick={() => setShowCurrent((p) => !p)}
                   aria-label={showCurrent ? 'Ocultar senha atual' : 'Mostrar senha atual'}
-                  className="absolute right-0.5 top-1/2 -translate-y-1/2 inline-flex items-center justify-center min-h-[44px] min-w-[44px] text-[#475569] dark:text-[#94A3B8] cursor-pointer"
+                  className="absolute right-0.5 top-1/2 -translate-y-1/2 inline-flex items-center justify-center min-h-[44px] min-w-[44px] text-slate-400 hover:text-[#0F172A] dark:hover:text-slate-200 cursor-pointer"
                 >
                   {showCurrent ? <EyeOffIcon className="w-5 h-5" /> : <EyeIcon className="w-5 h-5" />}
                 </button>
@@ -146,7 +146,7 @@ export function ChangePasswordModal({ onClose }: ChangePasswordModalProps) {
             <div>
               <label
                 htmlFor="cp-new"
-                className="block text-sm font-medium text-[#0F172A] dark:text-[#F1F5F9] mb-1.5"
+                className="block text-sm font-medium text-[#0F172A] dark:text-slate-200 mb-1.5"
               >
                 Nova senha (mínimo 6 caracteres)
               </label>
@@ -160,13 +160,13 @@ export function ChangePasswordModal({ onClose }: ChangePasswordModalProps) {
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                   placeholder="Crie uma nova senha"
-                  className="w-full min-h-[46px] pl-3.5 pr-12 py-2 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1220] border border-[#CBD5E1] dark:border-[#1E293B] text-[#0F172A] dark:text-[#F1F5F9] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#0E6BA8]"
+                  className="w-full min-h-[46px] pl-3.5 pr-12 py-2 rounded-xl bg-slate-50/90 dark:bg-[#090E1A]/80 border border-slate-200/90 dark:border-white/[0.09] text-[#0F172A] dark:text-[#F1F5F9] placeholder:text-slate-400 dark:placeholder:text-slate-500 transition-all duration-200 focus:outline-none focus:bg-white dark:focus:bg-[#090E1A] focus:border-orange-500 dark:focus:border-orange-400 focus:ring-2 focus:ring-orange-500/20"
                 />
                 <button
                   type="button"
                   onClick={() => setShowNew((p) => !p)}
                   aria-label={showNew ? 'Ocultar nova senha' : 'Mostrar nova senha'}
-                  className="absolute right-0.5 top-1/2 -translate-y-1/2 inline-flex items-center justify-center min-h-[44px] min-w-[44px] text-[#475569] dark:text-[#94A3B8] cursor-pointer"
+                  className="absolute right-0.5 top-1/2 -translate-y-1/2 inline-flex items-center justify-center min-h-[44px] min-w-[44px] text-slate-400 hover:text-[#0F172A] dark:hover:text-slate-200 cursor-pointer"
                 >
                   {showNew ? <EyeOffIcon className="w-5 h-5" /> : <EyeIcon className="w-5 h-5" />}
                 </button>
@@ -176,7 +176,7 @@ export function ChangePasswordModal({ onClose }: ChangePasswordModalProps) {
             <div>
               <label
                 htmlFor="cp-confirm"
-                className="block text-sm font-medium text-[#0F172A] dark:text-[#F1F5F9] mb-1.5"
+                className="block text-sm font-medium text-[#0F172A] dark:text-slate-200 mb-1.5"
               >
                 Confirmar nova senha
               </label>
@@ -189,7 +189,7 @@ export function ChangePasswordModal({ onClose }: ChangePasswordModalProps) {
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="Repita a nova senha"
-                className="w-full min-h-[46px] px-3.5 py-2 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1220] border border-[#CBD5E1] dark:border-[#1E293B] text-[#0F172A] dark:text-[#F1F5F9] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#0E6BA8]"
+                className="w-full min-h-[46px] px-3.5 py-2 rounded-xl bg-slate-50/90 dark:bg-[#090E1A]/80 border border-slate-200/90 dark:border-white/[0.09] text-[#0F172A] dark:text-[#F1F5F9] placeholder:text-slate-400 dark:placeholder:text-slate-500 transition-all duration-200 focus:outline-none focus:bg-white dark:focus:bg-[#090E1A] focus:border-orange-500 dark:focus:border-orange-400 focus:ring-2 focus:ring-orange-500/20"
               />
             </div>
 
@@ -197,14 +197,14 @@ export function ChangePasswordModal({ onClose }: ChangePasswordModalProps) {
               <button
                 type="button"
                 onClick={onClose}
-                className="motion-btn flex-1 min-h-[44px] px-4 py-2 rounded-xl border border-[#CBD5E1] dark:border-[#1E293B] text-sm font-medium text-[#475569] dark:text-[#94A3B8] cursor-pointer"
+                className="motion-btn flex-1 min-h-[44px] px-4 py-2 rounded-xl border border-slate-200/90 dark:border-white/[0.09] text-sm font-medium text-[#475569] dark:text-slate-300 hover:text-[#0F172A] dark:hover:text-white cursor-pointer"
               >
                 Cancelar
               </button>
               <button
                 type="submit"
                 disabled={submitting}
-                className="motion-btn box-border overflow-hidden flex-1 min-h-[46px] px-4 py-2.5 rounded-xl bg-[#F46B1E] hover:bg-[#DC5912] disabled:opacity-60 text-white text-sm font-semibold whitespace-nowrap cursor-pointer"
+                className="motion-btn box-border overflow-hidden flex-1 min-h-[46px] px-4 py-2.5 rounded-xl bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-500 hover:to-orange-500 disabled:opacity-60 text-white text-sm font-semibold shadow-md shadow-orange-500/20 whitespace-nowrap cursor-pointer"
               >
                 {submitting ? 'Salvando...' : 'Salvar nova senha'}
               </button>

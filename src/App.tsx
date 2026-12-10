@@ -13,6 +13,7 @@ import { LoginScreen } from './components/LoginScreen';
 import { ClientPortal } from './components/ClientPortal';
 import { AdminDashboard } from './components/AdminDashboard';
 import { BrandLogo } from './components/BrandLogo';
+import { AmbientBackdrop } from './components/AmbientBackdrop';
 
 export default function App() {
   const { isDark, toggleTheme } = useTheme();
@@ -77,11 +78,14 @@ export default function App() {
 
   if (!authReady || loadingProfile) {
     return (
-      <div className="min-h-[100dvh] flex flex-col items-center justify-center bg-[#F8FAFC] dark:bg-[#0B1220] px-4">
-        <BrandLogo size="lg" centered />
-        <p className="mt-5 text-sm font-medium text-[#475569] dark:text-[#94A3B8]">
-          Carregando Portal NowTech Solar...
-        </p>
+      <div className="relative min-h-[100dvh] flex flex-col items-center justify-center bg-[#F8FAFC] dark:bg-[#090E1A] px-4">
+        <AmbientBackdrop />
+        <div className="relative z-10 flex flex-col items-center">
+          <BrandLogo size="lg" centered />
+          <p className="mt-5 text-sm font-medium text-[#475569] dark:text-slate-400">
+            Carregando Portal NowTech Solar...
+          </p>
+        </div>
       </div>
     );
   }

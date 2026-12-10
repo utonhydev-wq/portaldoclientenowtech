@@ -14,7 +14,7 @@ function applyThemeToDocument(theme: ThemeMode) {
 
   const themeColorMeta = document.querySelector('meta[name="theme-color"]');
   if (themeColorMeta) {
-    themeColorMeta.setAttribute('content', theme === 'dark' ? '#0B1220' : '#F8FAFC');
+    themeColorMeta.setAttribute('content', theme === 'dark' ? '#090E1A' : '#F8FAFC');
   }
 
   const appleStatusMeta = document.querySelector(

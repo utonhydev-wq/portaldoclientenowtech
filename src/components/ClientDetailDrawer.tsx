@@ -41,6 +41,9 @@ interface ClientDetailDrawerProps {
   onDeleted: (uid: string) => void;
 }
 
+const fieldClass =
+  'w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-slate-50/90 dark:bg-[#090E1A]/80 border border-slate-200/90 dark:border-white/[0.09] text-[#0F172A] dark:text-[#F1F5F9] placeholder:text-slate-400 dark:placeholder:text-slate-500 transition-all duration-200 ease-out focus:outline-none focus:bg-white dark:focus:bg-[#090E1A] focus:border-orange-500 dark:focus:border-orange-400 focus:ring-2 focus:ring-orange-500/20';
+
 export function ClientDetailDrawer({
   client,
   onClose,
@@ -206,15 +209,15 @@ export function ClientDetailDrawer({
       role="dialog"
       aria-modal="true"
       aria-labelledby="client-detail-title"
-      className="fixed inset-0 z-50 flex justify-end bg-[#0B1220]/70"
+      className="fixed inset-0 z-50 flex justify-end bg-[#090E1A]/75 backdrop-blur-xs"
       onClick={onClose}
     >
       <div
-        className="motion-fade-up w-full max-w-2xl h-[100dvh] flex flex-col bg-white dark:bg-[#111C2E] border-l border-[#E2E8F0] dark:border-[#1E293B] overflow-hidden"
+        className="motion-fade-up w-full max-w-2xl h-[100dvh] flex flex-col bg-white dark:bg-[#111827] border-l border-slate-200/80 dark:border-white/[0.08] overflow-hidden shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Drawer Header */}
-        <div className="px-5 sm:px-6 py-4 border-b border-[#E2E8F0] dark:border-[#1E293B] flex items-start justify-between gap-3 shrink-0">
+        <div className="px-5 sm:px-6 py-4 border-b border-slate-200/70 dark:border-white/[0.06] flex items-start justify-between gap-3 shrink-0">
           <div className="min-w-0">
             <h2
               id="client-detail-title"
@@ -222,7 +225,7 @@ export function ClientDetailDrawer({
             >
               {nome || client.nome}
             </h2>
-            <p className="mt-0.5 text-xs sm:text-sm text-[#475569] dark:text-[#94A3B8] truncate">
+            <p className="mt-0.5 text-xs sm:text-sm text-[#475569] dark:text-slate-400 truncate">
               {client.email}
               {potenciaKit ? ` · ${potenciaKit}` : ''}
             </p>
@@ -236,7 +239,7 @@ export function ClientDetailDrawer({
                 rel="noopener noreferrer"
                 aria-label="Chamar cliente no WhatsApp"
                 title="Chamar cliente no WhatsApp"
-                className="motion-btn box-border overflow-hidden inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-white text-xs sm:text-sm font-semibold whitespace-nowrap"
+                className="motion-btn box-border overflow-hidden inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-500 hover:brightness-105 text-white text-xs sm:text-sm font-semibold whitespace-nowrap"
               >
                 <WhatsAppIcon className="w-4 h-4 shrink-0" />
                 <span className="hidden sm:inline">WhatsApp</span>
@@ -246,7 +249,7 @@ export function ClientDetailDrawer({
               type="button"
               onClick={onClose}
               aria-label="Fechar painel do cliente"
-              className="motion-btn inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-xl text-[#475569] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F1F5F9] cursor-pointer"
+              className="motion-btn inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-xl text-slate-400 hover:text-[#0F172A] dark:hover:text-white cursor-pointer"
             >
               <CloseIcon className="w-5 h-5" />
             </button>
@@ -254,38 +257,41 @@ export function ClientDetailDrawer({
         </div>
 
         {/* Progress & Tabs Bar */}
-        <div className="px-5 sm:px-6 pt-4 pb-3 border-b border-[#E2E8F0] dark:border-[#1E293B] bg-[#F8FAFC] dark:bg-[#0B1220] space-y-3 shrink-0">
+        <div className="px-5 sm:px-6 pt-4 pb-3.5 border-b border-slate-200/70 dark:border-white/[0.06] bg-slate-50/80 dark:bg-[#090E1A]/75 space-y-3 shrink-0">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="text-xs sm:text-sm">
-              <span className="text-[#475569] dark:text-[#94A3B8]">Etapa atual: </span>
-              <strong className="font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
+              <span className="text-[#475569] dark:text-slate-400">Etapa atual: </span>
+              <strong className="font-semibold text-[#0F172A] dark:text-slate-100">
                 {currentStage.ordem}. {currentStage.titulo}
               </strong>
             </div>
-            <span className="font-mono text-sm font-bold tabular-nums text-[#F46B1E]">
+            <span className="font-mono text-sm font-bold tabular-nums text-orange-600 dark:text-orange-400">
               {progress}%
             </span>
           </div>
 
-          <div className="h-2 w-full rounded-full bg-[#E2E8F0] dark:bg-[#1E293B] overflow-hidden">
+          <div className="h-2 w-full rounded-full bg-slate-200/80 dark:bg-white/[0.07] overflow-hidden">
             <div
-              className="h-full w-full origin-left rounded-full transition-transform duration-200 ease-out"
+              className={`h-full w-full origin-left rounded-full transition-transform duration-200 ease-out ${
+                progress === 100
+                  ? 'bg-gradient-to-r from-emerald-500 to-emerald-400'
+                  : 'bg-gradient-to-r from-orange-500 to-amber-500'
+              }`}
               style={{
                 transform: `scaleX(${progress / 100})`,
-                backgroundColor: progress === 100 ? '#16A34A' : '#F46B1E',
               }}
             />
           </div>
 
           <div className="flex items-center justify-between gap-2 pt-1">
-            <div className="inline-flex rounded-xl bg-white dark:bg-[#111C2E] border border-[#E2E8F0] dark:border-[#1E293B] p-1">
+            <div className="inline-flex rounded-xl bg-white dark:bg-[#111827] border border-slate-200/80 dark:border-white/[0.08] p-1">
               <button
                 type="button"
                 onClick={() => setActiveTab('etapas')}
-                className={`min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap cursor-pointer ${
+                className={`min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer ${
                   activeTab === 'etapas'
-                    ? 'bg-[#0E6BA8] text-white'
-                    : 'text-[#475569] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F1F5F9]'
+                    ? 'bg-[#0E6BA8] dark:bg-sky-500/20 text-white dark:text-sky-300'
+                    : 'text-[#475569] dark:text-slate-400 hover:text-[#0F172A] dark:hover:text-slate-100'
                 }`}
               >
                 Etapas (5)
@@ -293,10 +299,10 @@ export function ClientDetailDrawer({
               <button
                 type="button"
                 onClick={() => setActiveTab('cadastro')}
-                className={`min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap cursor-pointer ${
+                className={`min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer ${
                   activeTab === 'cadastro'
-                    ? 'bg-[#0E6BA8] text-white'
-                    : 'text-[#475569] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F1F5F9]'
+                    ? 'bg-[#0E6BA8] dark:bg-sky-500/20 text-white dark:text-sky-300'
+                    : 'text-[#475569] dark:text-slate-400 hover:text-[#0F172A] dark:hover:text-slate-100'
                 }`}
               >
                 Dados Cadastrais
@@ -307,7 +313,7 @@ export function ClientDetailDrawer({
               <button
                 type="button"
                 onClick={handleQuickAdvance}
-                className="motion-btn box-border overflow-hidden inline-flex items-center gap-1.5 min-h-[42px] px-3.5 py-2 rounded-xl bg-[#F46B1E]/10 hover:bg-[#F46B1E]/20 text-[#D4550E] dark:text-[#FB923C] text-xs sm:text-sm font-semibold whitespace-nowrap cursor-pointer"
+                className="motion-btn box-border overflow-hidden inline-flex items-center gap-1.5 min-h-[42px] px-3.5 py-2 rounded-xl bg-orange-500/10 hover:bg-orange-500/20 border border-orange-500/20 text-orange-600 dark:text-orange-400 text-xs sm:text-sm font-semibold whitespace-nowrap cursor-pointer"
               >
                 <span>Avançar etapa</span>
                 <ArrowRightIcon className="w-4 h-4 shrink-0" />
@@ -321,7 +327,7 @@ export function ClientDetailDrawer({
           {error && (
             <div
               role="alert"
-              className="flex items-start gap-2.5 rounded-xl border border-red-200 dark:border-red-900/60 bg-red-50 dark:bg-red-950/40 p-3.5 text-sm text-red-700 dark:text-red-300"
+              className="flex items-start gap-2.5 rounded-2xl border border-red-200/90 dark:border-red-500/25 bg-red-50/90 dark:bg-red-500/10 p-3.5 text-sm text-red-700 dark:text-red-300"
             >
               <AlertIcon className="w-5 h-5 shrink-0 mt-0.5" />
               <span>{error}</span>
@@ -331,7 +337,7 @@ export function ClientDetailDrawer({
           {feedback && (
             <div
               role="status"
-              className="flex items-start gap-2.5 rounded-xl border border-[#16A34A]/30 bg-[#16A34A]/10 p-3.5 text-sm text-[#15803D] dark:text-[#4ADE80]"
+              className="flex items-start gap-2.5 rounded-2xl border border-emerald-500/25 bg-emerald-50/90 dark:bg-emerald-500/10 p-3.5 text-sm text-emerald-700 dark:text-emerald-300"
             >
               <CheckIcon className="w-5 h-5 shrink-0 mt-0.5" />
               <span>{feedback}</span>
@@ -339,7 +345,7 @@ export function ClientDetailDrawer({
           )}
 
           {activeTab === 'etapas' ? (
-            <div className="divide-y divide-[#E2E8F0] dark:divide-[#1E293B]">
+            <div className="divide-y divide-slate-200/70 dark:divide-white/[0.06]">
               {etapas.map((stage, index) => {
                 const def = STAGE_DEFINITIONS[index];
                 const isDone = stage.status === 'concluido';
@@ -353,23 +359,23 @@ export function ClientDetailDrawer({
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-2.5 min-w-0">
                         <span
-                          className={`w-7 h-7 rounded-full inline-flex items-center justify-center font-display text-xs font-bold tabular-nums shrink-0 ${
+                          className={`w-7 h-7 rounded-lg inline-flex items-center justify-center font-display text-xs font-bold tabular-nums shrink-0 ${
                             isDone
-                              ? 'bg-[#16A34A] text-white'
+                              ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 ring-1 ring-emerald-500/25'
                               : isActive
-                                ? 'bg-[#F46B1E] text-white'
-                                : 'bg-[#E2E8F0] dark:bg-[#1E293B] text-[#475569] dark:text-[#94A3B8]'
+                                ? 'bg-gradient-to-br from-orange-500 to-orange-600 text-white'
+                                : 'bg-slate-100 dark:bg-white/[0.05] text-slate-500 dark:text-slate-400'
                           }`}
                         >
                           {isDone ? <CheckIcon className="w-4 h-4" /> : stage.ordem}
                         </span>
-                        <h3 className="font-display text-sm sm:text-base font-bold text-[#0F172A] dark:text-[#F1F5F9]">
+                        <h3 className="font-display text-sm sm:text-base font-bold text-[#0F172A] dark:text-slate-100">
                           {def.titulo}
                         </h3>
                       </div>
 
                       {def.prazoDestaque && (
-                        <span className="text-xs text-[#475569] dark:text-[#94A3B8]">
+                        <span className="text-xs text-[#475569] dark:text-slate-400">
                           {def.prazoDestaque}
                         </span>
                       )}
@@ -379,7 +385,7 @@ export function ClientDetailDrawer({
                       <div>
                         <label
                           htmlFor={`stage-status-${stage.id}`}
-                          className="block text-xs font-medium text-[#475569] dark:text-[#94A3B8] mb-1"
+                          className="block text-xs font-medium text-[#475569] dark:text-slate-400 mb-1"
                         >
                           Status da etapa
                         </label>
@@ -391,7 +397,7 @@ export function ClientDetailDrawer({
                               status: e.target.value as StageStatus,
                             })
                           }
-                          className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1220] border border-[#CBD5E1] dark:border-[#1E293B] text-[#0F172A] dark:text-[#F1F5F9] focus:outline-none focus:border-[#0E6BA8]"
+                          className={fieldClass}
                         >
                           <option value="pendente">Pendente</option>
                           <option value="em_andamento">Em andamento</option>
@@ -402,7 +408,7 @@ export function ClientDetailDrawer({
                       <div>
                         <label
                           htmlFor={`stage-date-${stage.id}`}
-                          className="block text-xs font-medium text-[#475569] dark:text-[#94A3B8] mb-1"
+                          className="block text-xs font-medium text-[#475569] dark:text-slate-400 mb-1"
                         >
                           Data de atualização
                         </label>
@@ -413,7 +419,7 @@ export function ClientDetailDrawer({
                           onChange={(e) =>
                             updateStage(index, { dataAtualizacao: e.target.value })
                           }
-                          className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1220] border border-[#CBD5E1] dark:border-[#1E293B] text-[#0F172A] dark:text-[#F1F5F9] focus:outline-none focus:border-[#0E6BA8]"
+                          className={fieldClass}
                         />
                       </div>
                     </div>
@@ -422,7 +428,7 @@ export function ClientDetailDrawer({
                       <div>
                         <label
                           htmlFor="stage-protocolo"
-                          className="block text-xs font-medium text-[#0E6BA8] dark:text-[#2B95D6] mb-1"
+                          className="block text-xs font-medium text-[#0E6BA8] dark:text-sky-400 mb-1"
                         >
                           Número de protocolo da homologação (visível no resumo do cliente)
                         </label>
@@ -432,7 +438,7 @@ export function ClientDetailDrawer({
                           value={protocoloHomologacao}
                           onChange={(e) => setProtocoloHomologacao(e.target.value)}
                           placeholder="Ex: NEO-2026-0048912"
-                          className="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1220] border border-[#CBD5E1] dark:border-[#1E293B] font-mono text-[#0F172A] dark:text-[#F1F5F9] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#0E6BA8]"
+                          className={`${fieldClass} font-mono`}
                         />
                       </div>
                     )}
@@ -440,7 +446,7 @@ export function ClientDetailDrawer({
                     <div>
                       <label
                         htmlFor={`stage-obs-${stage.id}`}
-                        className="block text-xs font-medium text-[#475569] dark:text-[#94A3B8] mb-1"
+                        className="block text-xs font-medium text-[#475569] dark:text-slate-400 mb-1"
                       >
                         Observação visível para o cliente
                       </label>
@@ -452,7 +458,7 @@ export function ClientDetailDrawer({
                           updateStage(index, { observacao: e.target.value })
                         }
                         placeholder="Ex: Documentação protocolada junto à Neoenergia, instalação agendada para quinta-feira..."
-                        className="w-full px-3.5 py-2 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1220] border border-[#CBD5E1] dark:border-[#1E293B] text-[#0F172A] dark:text-[#F1F5F9] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#0E6BA8]"
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50/90 dark:bg-[#090E1A]/80 border border-slate-200/90 dark:border-white/[0.09] text-[#0F172A] dark:text-[#F1F5F9] placeholder:text-slate-400 dark:placeholder:text-slate-500 transition-all duration-200 ease-out focus:outline-none focus:bg-white dark:focus:bg-[#090E1A] focus:border-orange-500 dark:focus:border-orange-400 focus:ring-2 focus:ring-orange-500/20"
                       />
                     </div>
                   </div>
@@ -465,7 +471,7 @@ export function ClientDetailDrawer({
                 <div className="sm:col-span-2">
                   <label
                     htmlFor="ed-nome"
-                    className="block text-sm font-medium text-[#0F172A] dark:text-[#F1F5F9] mb-1.5"
+                    className="block text-sm font-medium text-[#0F172A] dark:text-slate-200 mb-1.5"
                   >
                     Nome completo
                   </label>
@@ -474,14 +480,14 @@ export function ClientDetailDrawer({
                     type="text"
                     value={nome}
                     onChange={(e) => setNome(e.target.value)}
-                    className="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1220] border border-[#CBD5E1] dark:border-[#1E293B] text-[#0F172A] dark:text-[#F1F5F9] focus:outline-none focus:border-[#0E6BA8]"
+                    className={fieldClass}
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="ed-cpf"
-                    className="block text-sm font-medium text-[#0F172A] dark:text-[#F1F5F9] mb-1.5"
+                    className="block text-sm font-medium text-[#0F172A] dark:text-slate-200 mb-1.5"
                   >
                     CPF
                   </label>
@@ -492,14 +498,14 @@ export function ClientDetailDrawer({
                     value={cpf}
                     onChange={(e) => setCpf(maskCPF(e.target.value))}
                     placeholder="000.000.000-00"
-                    className="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1220] border border-[#CBD5E1] dark:border-[#1E293B] font-mono text-[#0F172A] dark:text-[#F1F5F9] focus:outline-none focus:border-[#0E6BA8]"
+                    className={`${fieldClass} font-mono`}
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="ed-nasc"
-                    className="block text-sm font-medium text-[#0F172A] dark:text-[#F1F5F9] mb-1.5"
+                    className="block text-sm font-medium text-[#0F172A] dark:text-slate-200 mb-1.5"
                   >
                     Data de nascimento
                   </label>
@@ -508,14 +514,14 @@ export function ClientDetailDrawer({
                     type="date"
                     value={dataNascimento}
                     onChange={(e) => setDataNascimento(e.target.value)}
-                    className="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1220] border border-[#CBD5E1] dark:border-[#1E293B] text-[#0F172A] dark:text-[#F1F5F9] focus:outline-none focus:border-[#0E6BA8]"
+                    className={fieldClass}
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="ed-tel"
-                    className="block text-sm font-medium text-[#0F172A] dark:text-[#F1F5F9] mb-1.5"
+                    className="block text-sm font-medium text-[#0F172A] dark:text-slate-200 mb-1.5"
                   >
                     Telefone / WhatsApp
                   </label>
@@ -526,14 +532,14 @@ export function ClientDetailDrawer({
                     value={telefone}
                     onChange={(e) => setTelefone(maskPhoneBR(e.target.value))}
                     placeholder="(81) 99999-9999"
-                    className="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1220] border border-[#CBD5E1] dark:border-[#1E293B] font-mono text-[#0F172A] dark:text-[#F1F5F9] focus:outline-none focus:border-[#0E6BA8]"
+                    className={`${fieldClass} font-mono`}
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="ed-contrato"
-                    className="block text-sm font-medium text-[#0F172A] dark:text-[#F1F5F9] mb-1.5"
+                    className="block text-sm font-medium text-[#0F172A] dark:text-slate-200 mb-1.5"
                   >
                     Conta Contrato (Neoenergia/Celpe)
                   </label>
@@ -542,14 +548,14 @@ export function ClientDetailDrawer({
                     type="text"
                     value={contaContrato}
                     onChange={(e) => setContaContrato(e.target.value)}
-                    className="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1220] border border-[#CBD5E1] dark:border-[#1E293B] font-mono text-[#0F172A] dark:text-[#F1F5F9] focus:outline-none focus:border-[#0E6BA8]"
+                    className={`${fieldClass} font-mono`}
                   />
                 </div>
 
                 <div className="sm:col-span-2">
                   <label
                     htmlFor="ed-endereco"
-                    className="block text-sm font-medium text-[#0F172A] dark:text-[#F1F5F9] mb-1.5"
+                    className="block text-sm font-medium text-[#0F172A] dark:text-slate-200 mb-1.5"
                   >
                     Endereço / Local da instalação
                   </label>
@@ -558,14 +564,14 @@ export function ClientDetailDrawer({
                     type="text"
                     value={localInstalacao}
                     onChange={(e) => setLocalInstalacao(e.target.value)}
-                    className="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1220] border border-[#CBD5E1] dark:border-[#1E293B] text-[#0F172A] dark:text-[#F1F5F9] focus:outline-none focus:border-[#0E6BA8]"
+                    className={fieldClass}
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="ed-potencia"
-                    className="block text-sm font-medium text-[#0F172A] dark:text-[#F1F5F9] mb-1.5"
+                    className="block text-sm font-medium text-[#0F172A] dark:text-slate-200 mb-1.5"
                   >
                     Potência / Kit (kWp)
                   </label>
@@ -574,14 +580,14 @@ export function ClientDetailDrawer({
                     type="text"
                     value={potenciaKit}
                     onChange={(e) => setPotenciaKit(e.target.value)}
-                    className="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1220] border border-[#CBD5E1] dark:border-[#1E293B] text-[#0F172A] dark:text-[#F1F5F9] focus:outline-none focus:border-[#0E6BA8]"
+                    className={fieldClass}
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="ed-fechamento"
-                    className="block text-sm font-medium text-[#0F172A] dark:text-[#F1F5F9] mb-1.5"
+                    className="block text-sm font-medium text-[#0F172A] dark:text-slate-200 mb-1.5"
                   >
                     Data de fechamento do contrato
                   </label>
@@ -590,14 +596,14 @@ export function ClientDetailDrawer({
                     type="date"
                     value={dataFechamento}
                     onChange={(e) => setDataFechamento(e.target.value)}
-                    className="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1220] border border-[#CBD5E1] dark:border-[#1E293B] text-[#0F172A] dark:text-[#F1F5F9] focus:outline-none focus:border-[#0E6BA8]"
+                    className={fieldClass}
                   />
                 </div>
 
                 <div className="sm:col-span-2">
                   <label
                     htmlFor="ed-obs-interna"
-                    className="block text-sm font-medium text-[#0F172A] dark:text-[#F1F5F9] mb-1.5"
+                    className="block text-sm font-medium text-[#0F172A] dark:text-slate-200 mb-1.5"
                   >
                     Observações internas (somente Central)
                   </label>
@@ -606,16 +612,16 @@ export function ClientDetailDrawer({
                     rows={3}
                     value={observacoesInternas}
                     onChange={(e) => setObservacoesInternas(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1220] border border-[#CBD5E1] dark:border-[#1E293B] text-[#0F172A] dark:text-[#F1F5F9] focus:outline-none focus:border-[#0E6BA8]"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50/90 dark:bg-[#090E1A]/80 border border-slate-200/90 dark:border-white/[0.09] text-[#0F172A] dark:text-[#F1F5F9] transition-all duration-200 ease-out focus:outline-none focus:bg-white dark:focus:bg-[#090E1A] focus:border-orange-500 dark:focus:border-orange-400 focus:ring-2 focus:ring-orange-500/20"
                   />
                 </div>
               </div>
 
-              <div className="pt-4 border-t border-[#E2E8F0] dark:border-[#1E293B] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div className="text-xs text-[#475569] dark:text-[#94A3B8]">
+              <div className="pt-4 border-t border-slate-200/70 dark:border-white/[0.06] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="text-xs text-[#475569] dark:text-slate-400">
                   <p>
                     E-mail de acesso:{' '}
-                    <span className="font-mono text-[#0F172A] dark:text-[#F1F5F9]">
+                    <span className="font-mono text-[#0F172A] dark:text-slate-200">
                       {client.email}
                     </span>
                   </p>
@@ -630,7 +636,7 @@ export function ClientDetailDrawer({
                   type="button"
                   onClick={handleSendPasswordReset}
                   disabled={sendingReset}
-                  className="motion-btn box-border overflow-hidden inline-flex items-center justify-center gap-2 min-h-[42px] px-3.5 py-2 rounded-xl border border-[#CBD5E1] dark:border-[#1E293B] bg-[#F8FAFC] dark:bg-[#0B1220] text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9] hover:border-[#0E6BA8] whitespace-nowrap cursor-pointer disabled:opacity-60"
+                  className="motion-btn box-border overflow-hidden inline-flex items-center justify-center gap-2 min-h-[42px] px-3.5 py-2 rounded-xl border border-slate-200/90 dark:border-white/[0.09] bg-slate-50/90 dark:bg-white/[0.03] text-xs font-semibold text-[#0F172A] dark:text-slate-100 hover:border-sky-500/40 whitespace-nowrap cursor-pointer disabled:opacity-60"
                 >
                   <KeyIcon className="w-4 h-4 shrink-0" />
                   <span>{sendingReset ? 'Enviando...' : 'Enviar redefinição de senha'}</span>
@@ -638,7 +644,7 @@ export function ClientDetailDrawer({
               </div>
 
               {/* Confirmed Delete Record */}
-              <div className="pt-4 border-t border-[#E2E8F0] dark:border-[#1E293B]">
+              <div className="pt-4 border-t border-slate-200/70 dark:border-white/[0.06]">
                 {!confirmDelete ? (
                   <button
                     type="button"
@@ -648,7 +654,7 @@ export function ClientDetailDrawer({
                     Remover cadastro deste cliente do Firestore
                   </button>
                 ) : (
-                  <div className="rounded-xl border border-red-200 dark:border-red-900/60 bg-red-50 dark:bg-red-950/30 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="rounded-2xl border border-red-200/90 dark:border-red-500/25 bg-red-50/90 dark:bg-red-500/10 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <p className="text-xs text-red-700 dark:text-red-300">
                       Confirmar exclusão definitiva dos dados de <strong>{client.nome}</strong>?
                     </p>
@@ -656,7 +662,7 @@ export function ClientDetailDrawer({
                       <button
                         type="button"
                         onClick={() => setConfirmDelete(false)}
-                        className="min-h-[38px] px-3 py-1.5 rounded-lg border border-[#CBD5E1] dark:border-[#1E293B] bg-white dark:bg-[#111C2E] text-xs font-medium text-[#475569] dark:text-[#94A3B8] cursor-pointer"
+                        className="min-h-[38px] px-3 py-1.5 rounded-lg border border-slate-200/90 dark:border-white/[0.09] bg-white dark:bg-[#111827] text-xs font-medium text-[#475569] dark:text-slate-300 cursor-pointer"
                       >
                         Cancelar
                       </button>
@@ -677,11 +683,11 @@ export function ClientDetailDrawer({
         </div>
 
         {/* Sticky Footer Save Bar */}
-        <div className="px-5 sm:px-6 py-4 border-t border-[#E2E8F0] dark:border-[#1E293B] bg-[#F8FAFC] dark:bg-[#0B1220] flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-2.5 shrink-0 safe-pb">
+        <div className="px-5 sm:px-6 py-4 border-t border-slate-200/70 dark:border-white/[0.06] bg-slate-50/80 dark:bg-[#090E1A]/75 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-2.5 shrink-0 safe-pb">
           <button
             type="button"
             onClick={onClose}
-            className="motion-btn min-h-[44px] px-4 py-2 rounded-xl border border-[#CBD5E1] dark:border-[#1E293B] bg-white dark:bg-[#111C2E] text-sm font-medium text-[#475569] dark:text-[#94A3B8] cursor-pointer"
+            className="motion-btn min-h-[44px] px-4 py-2 rounded-xl border border-slate-200/90 dark:border-white/[0.09] bg-white dark:bg-[#111827] text-sm font-medium text-[#475569] dark:text-slate-300 cursor-pointer"
           >
             Fechar
           </button>
@@ -689,7 +695,7 @@ export function ClientDetailDrawer({
             type="button"
             onClick={handleSave}
             disabled={saving}
-            className="motion-btn box-border overflow-hidden min-h-[46px] px-6 py-2.5 rounded-xl bg-[#F46B1E] hover:bg-[#DC5912] disabled:opacity-60 text-white text-sm font-semibold whitespace-nowrap cursor-pointer"
+            className="motion-btn box-border overflow-hidden min-h-[46px] px-6 py-2.5 rounded-xl bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-500 hover:to-orange-500 disabled:opacity-60 text-white text-sm font-semibold shadow-md shadow-orange-500/20 whitespace-nowrap cursor-pointer"
           >
             {saving ? 'Salvando alterações...' : 'Salvar alterações'}
           </button>
