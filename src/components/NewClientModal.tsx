@@ -53,7 +53,7 @@ const initialForm = (): NewClientFormData => ({
 });
 
 const inputClass =
-  'w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-slate-50/90 dark:bg-[#090E1A]/80 border border-slate-200/90 dark:border-white/[0.09] text-[#0F172A] dark:text-[#F1F5F9] placeholder:text-slate-400 dark:placeholder:text-slate-500 transition-all duration-200 ease-out focus:outline-none focus:bg-white dark:focus:bg-[#090E1A] focus:border-orange-500 dark:focus:border-orange-400 focus:ring-2 focus:ring-orange-500/20';
+  'w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-slate-50/90 dark:bg-[#090E1A]/80 border border-slate-200/90 dark:border-white/[0.09] text-[16px] sm:text-sm text-[#0F172A] dark:text-[#F1F5F9] placeholder:text-slate-400 dark:placeholder:text-slate-500 transition-colors duration-200 ease-out focus:outline-none focus:bg-white dark:focus:bg-[#090E1A] focus:border-orange-500 dark:focus:border-orange-400 focus:ring-2 focus:ring-orange-500/20';
 
 export function NewClientModal({ onClose, onCreated }: NewClientModalProps) {
   const [form, setForm] = useState<NewClientFormData>(initialForm);
@@ -150,7 +150,7 @@ export function NewClientModal({ onClose, onCreated }: NewClientModalProps) {
       role="dialog"
       aria-modal="true"
       aria-labelledby="new-client-modal-title"
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#090E1A]/75 backdrop-blur-xs p-0 sm:p-4"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/75 p-0 sm:p-4"
       onClick={onClose}
     >
       <div
@@ -233,9 +233,9 @@ export function NewClientModal({ onClose, onCreated }: NewClientModalProps) {
               <button
                 type="button"
                 onClick={handleCopyCredentials}
-                className="motion-btn box-border overflow-hidden flex-1 inline-flex items-center justify-center gap-2 min-h-[46px] px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#0E6BA8] to-[#0B5A8E] hover:brightness-110 text-white text-sm font-semibold shadow-sm whitespace-nowrap cursor-pointer"
+                className="motion-btn box-border flex-1 inline-flex items-center justify-center gap-2 min-h-[46px] px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#0E6BA8] to-[#0B5A8E] hover:brightness-110 text-white text-sm font-semibold shadow-sm text-center cursor-pointer"
               >
-                {copied ? <CheckIcon className="w-4 h-4" /> : <CopyIcon className="w-4 h-4" />}
+                {copied ? <CheckIcon className="w-4 h-4 shrink-0" /> : <CopyIcon className="w-4 h-4 shrink-0" />}
                 <span>{copied ? 'Mensagem copiada!' : 'Copiar acesso para WhatsApp'}</span>
               </button>
 
@@ -244,9 +244,9 @@ export function NewClientModal({ onClose, onCreated }: NewClientModalProps) {
                   href={directWhatsAppHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="motion-btn box-border overflow-hidden flex-1 inline-flex items-center justify-center gap-2 min-h-[46px] px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-500 hover:brightness-105 text-white text-sm font-semibold shadow-sm whitespace-nowrap"
+                  className="motion-btn box-border flex-1 inline-flex items-center justify-center gap-2 min-h-[46px] px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-500 hover:brightness-105 text-white text-sm font-semibold shadow-sm text-center"
                 >
-                  <WhatsAppIcon className="w-5 h-5" />
+                  <WhatsAppIcon className="w-5 h-5 shrink-0" />
                   <span>Enviar no WhatsApp</span>
                 </a>
               )}
@@ -498,7 +498,7 @@ export function NewClientModal({ onClose, onCreated }: NewClientModalProps) {
                       value={form.observacoesInternas}
                       onChange={(e) => updateField('observacoesInternas', e.target.value)}
                       placeholder="Detalhes técnicos do telhado, padrão de entrada ou combinação com o cliente..."
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50/90 dark:bg-[#090E1A]/80 border border-slate-200/90 dark:border-white/[0.09] text-[#0F172A] dark:text-[#F1F5F9] placeholder:text-slate-400 dark:placeholder:text-slate-500 transition-all duration-200 ease-out focus:outline-none focus:bg-white dark:focus:bg-[#090E1A] focus:border-orange-500 dark:focus:border-orange-400 focus:ring-2 focus:ring-orange-500/20"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50/90 dark:bg-[#090E1A]/80 border border-slate-200/90 dark:border-white/[0.09] text-[16px] sm:text-sm text-[#0F172A] dark:text-[#F1F5F9] placeholder:text-slate-400 dark:placeholder:text-slate-500 transition-colors duration-200 ease-out focus:outline-none focus:bg-white dark:focus:bg-[#090E1A] focus:border-orange-500 dark:focus:border-orange-400 focus:ring-2 focus:ring-orange-500/20"
                     />
                   </div>
                 </div>
@@ -506,7 +506,7 @@ export function NewClientModal({ onClose, onCreated }: NewClientModalProps) {
             </div>
 
             {/* Footer */}
-            <div className="px-5 sm:px-7 py-4 border-t border-slate-200/70 dark:border-white/[0.06] bg-slate-50/80 dark:bg-[#090E1A]/75 flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5 shrink-0 safe-pb">
+            <div className="px-5 sm:px-7 pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))] border-t border-slate-200/70 dark:border-white/[0.06] bg-slate-50/80 dark:bg-[#090E1A]/75 flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5 shrink-0">
               <button
                 type="button"
                 onClick={onClose}
@@ -517,7 +517,7 @@ export function NewClientModal({ onClose, onCreated }: NewClientModalProps) {
               <button
                 type="submit"
                 disabled={submitting}
-                className="motion-btn box-border overflow-hidden min-h-[46px] px-5 py-2.5 rounded-xl bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-500 hover:to-orange-500 disabled:opacity-60 text-white text-sm font-semibold shadow-md shadow-orange-500/20 whitespace-nowrap cursor-pointer"
+                className="motion-btn box-border min-h-[46px] px-5 py-2.5 rounded-xl bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-500 hover:to-orange-500 disabled:opacity-60 text-white text-sm font-semibold shadow-md shadow-orange-500/20 text-center cursor-pointer"
               >
                 {submitting ? 'Cadastrando cliente...' : 'Criar acesso e salvar cliente'}
               </button>

@@ -141,12 +141,17 @@ function attachGlobalListeners() {
 attachGlobalListeners();
 
 export function dismissPWAInstallBanner() {
+  // Update React state FIRST so UI closes immediately even if Safari blocks storage
+  updateStore({ isBannerDismissed: true, isGuideOpen: false });
+  if (typeof document !== 'undefined') {
+    document.documentElement.style.overflow = '';
+    document.body.style.overflow = '';
+  }
   try {
     sessionStorage.setItem(BANNER_DISMISSED_SESSION_KEY, '1');
   } catch {
-    // Ignore storage restrictions
+    // Ignore storage restrictions in private browsing
   }
-  updateStore({ isBannerDismissed: true });
 }
 
 export function openPWAInstallGuide() {
@@ -154,7 +159,17 @@ export function openPWAInstallGuide() {
 }
 
 export function closePWAInstallGuide() {
-  updateStore({ isGuideOpen: false });
+  // Close guide + banner immediately BEFORE any storage access
+  updateStore({ isGuideOpen: false, isBannerDismissed: true });
+  if (typeof document !== 'undefined') {
+    document.documentElement.style.overflow = '';
+    document.body.style.overflow = '';
+  }
+  try {
+    sessionStorage.setItem(BANNER_DISMISSED_SESSION_KEY, '1');
+  } catch {
+    // Ignore storage restrictions in private browsing
+  }
 }
 
 export async function triggerSmartPWAInstall(): Promise<'accepted' | 'dismissed' | 'guide'> {

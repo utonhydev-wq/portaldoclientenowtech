@@ -85,13 +85,13 @@ export function LoginScreen({
   )}`;
 
   return (
-    <div className="relative min-h-[100dvh] flex flex-col bg-[#F8FAFC] dark:bg-[#090E1A] text-[#0F172A] dark:text-[#F1F5F9] transition-colors duration-200 ease-out">
+    <div className="relative min-h-[100dvh] flex flex-col bg-[#F8FAFC] dark:bg-[#090E1A] text-[#0F172A] dark:text-[#F1F5F9] overflow-x-clip transition-colors duration-200 ease-out">
       <AmbientBackdrop />
 
-      {/* Quiet Chrome Sticky Glass Header */}
-      <header className="sticky top-0 z-30 w-full backdrop-blur-md bg-white/80 dark:bg-[#0B1120]/80 border-b border-slate-200/70 dark:border-white/[0.06] transition-colors duration-200">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
-          <BrandLogo size="md" />
+      {/* Quiet Chrome Sticky Header (lightweight translucent surface for 60fps iOS scroll) */}
+      <header className="sticky top-0 z-30 w-full safe-header-pt bg-white/95 dark:bg-[#0B1120]/95 border-b border-slate-200/70 dark:border-white/[0.06] transition-colors duration-200">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-2.5">
+          <BrandLogo size="sm" />
           <div className="flex items-center gap-2 shrink-0">
             <PWAInstallButton variant="compact" />
             <ThemeToggle isDark={isDark} onToggle={onToggleTheme} />
@@ -151,7 +151,7 @@ export function LoginScreen({
 
           {/* Authentication card */}
           <section className="lg:col-span-6 w-full max-w-[440px] mx-auto lg:ml-auto lg:mr-0 motion-fade-up">
-            <div className="surface-card rounded-3xl p-7 sm:p-9 transition-all duration-200">
+            <div className="surface-card rounded-3xl p-6 sm:p-9 transition-colors duration-200">
               <div className="flex flex-col items-center text-center">
                 <BrandLogo size="lg" centered className="mb-6" />
                 <h2 className="font-display text-2xl font-bold tracking-tight text-[#0F172A] dark:text-[#F1F5F9]">
@@ -214,12 +214,12 @@ export function LoginScreen({
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="seuemail@exemplo.com"
-                      className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-slate-50/90 dark:bg-[#090E1A]/80 border border-slate-200/90 dark:border-white/[0.09] text-[#0F172A] dark:text-[#F1F5F9] placeholder:text-slate-400 dark:placeholder:text-slate-500 transition-all duration-200 ease-out focus:outline-none focus:bg-white dark:focus:bg-[#090E1A] focus:border-orange-500 dark:focus:border-orange-400 focus:ring-2 focus:ring-orange-500/20"
+                      className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-slate-50/90 dark:bg-[#090E1A]/80 border border-slate-200/90 dark:border-white/[0.09] text-[16px] sm:text-sm text-[#0F172A] dark:text-[#F1F5F9] placeholder:text-slate-400 dark:placeholder:text-slate-500 transition-colors duration-200 ease-out focus:outline-none focus:bg-white dark:focus:bg-[#090E1A] focus:border-orange-500 dark:focus:border-orange-400 focus:ring-2 focus:ring-orange-500/20"
                     />
                   </div>
 
                   <div>
-                    <div className="flex items-center justify-between gap-2 mb-1.5">
+                    <div className="flex items-center justify-between gap-2 mb-1">
                       <label
                         htmlFor="login-password"
                         className="block text-sm font-medium text-[#0F172A] dark:text-slate-200"
@@ -233,7 +233,7 @@ export function LoginScreen({
                           setErrorMessage(null);
                           setSuccessMessage(null);
                         }}
-                        className="text-xs font-medium text-[#0E6BA8] dark:text-sky-400 hover:text-[#0B5A8E] dark:hover:text-sky-300 transition-colors duration-200 py-1 cursor-pointer"
+                        className="inline-flex items-center min-h-[44px] px-1 text-xs font-medium text-[#0E6BA8] dark:text-sky-400 hover:text-[#0B5A8E] dark:hover:text-sky-300 transition-colors duration-200 cursor-pointer"
                       >
                         Esqueci minha senha
                       </button>
@@ -247,7 +247,7 @@ export function LoginScreen({
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         placeholder="Digite sua senha"
-                        className="w-full min-h-[48px] pl-4 pr-12 py-2.5 rounded-xl bg-slate-50/90 dark:bg-[#090E1A]/80 border border-slate-200/90 dark:border-white/[0.09] text-[#0F172A] dark:text-[#F1F5F9] placeholder:text-slate-400 dark:placeholder:text-slate-500 transition-all duration-200 ease-out focus:outline-none focus:bg-white dark:focus:bg-[#090E1A] focus:border-orange-500 dark:focus:border-orange-400 focus:ring-2 focus:ring-orange-500/20"
+                        className="w-full min-h-[48px] pl-4 pr-12 py-2.5 rounded-xl bg-slate-50/90 dark:bg-[#090E1A]/80 border border-slate-200/90 dark:border-white/[0.09] text-[16px] sm:text-sm text-[#0F172A] dark:text-[#F1F5F9] placeholder:text-slate-400 dark:placeholder:text-slate-500 transition-colors duration-200 ease-out focus:outline-none focus:bg-white dark:focus:bg-[#090E1A] focus:border-orange-500 dark:focus:border-orange-400 focus:ring-2 focus:ring-orange-500/20"
                       />
                       <button
                         type="button"
@@ -267,7 +267,7 @@ export function LoginScreen({
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="box-border overflow-hidden w-full min-h-[50px] mt-1 px-5 py-3 rounded-xl bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-500 hover:to-orange-500 disabled:opacity-60 text-white font-semibold text-base sm:text-sm shadow-lg shadow-orange-500/25 dark:shadow-orange-950/50 active:scale-[0.98] transition-all duration-200 ease-out cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500"
+                    className="motion-btn box-border w-full min-h-[50px] mt-1 px-5 py-3 rounded-xl bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-500 hover:to-orange-500 disabled:opacity-60 text-white font-semibold text-base sm:text-sm shadow-lg shadow-orange-500/25 dark:shadow-orange-950/50 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500"
                   >
                     {submitting ? 'Entrando...' : 'Entrar no Portal'}
                   </button>
@@ -290,14 +290,14 @@ export function LoginScreen({
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="seuemail@exemplo.com"
-                      className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-slate-50/90 dark:bg-[#090E1A]/80 border border-slate-200/90 dark:border-white/[0.09] text-[#0F172A] dark:text-[#F1F5F9] placeholder:text-slate-400 dark:placeholder:text-slate-500 transition-all duration-200 ease-out focus:outline-none focus:bg-white dark:focus:bg-[#090E1A] focus:border-orange-500 dark:focus:border-orange-400 focus:ring-2 focus:ring-orange-500/20"
+                      className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-slate-50/90 dark:bg-[#090E1A]/80 border border-slate-200/90 dark:border-white/[0.09] text-[16px] sm:text-sm text-[#0F172A] dark:text-[#F1F5F9] placeholder:text-slate-400 dark:placeholder:text-slate-500 transition-colors duration-200 ease-out focus:outline-none focus:bg-white dark:focus:bg-[#090E1A] focus:border-orange-500 dark:focus:border-orange-400 focus:ring-2 focus:ring-orange-500/20"
                     />
                   </div>
 
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="box-border overflow-hidden w-full min-h-[50px] px-5 py-3 rounded-xl bg-gradient-to-r from-[#0E6BA8] to-[#0B5A8E] hover:brightness-110 disabled:opacity-60 text-white font-semibold text-base sm:text-sm shadow-lg shadow-sky-600/20 active:scale-[0.98] transition-all duration-200 ease-out cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0E6BA8]"
+                    className="motion-btn box-border w-full min-h-[50px] px-5 py-3 rounded-xl bg-gradient-to-r from-[#0E6BA8] to-[#0B5A8E] hover:brightness-110 disabled:opacity-60 text-white font-semibold text-base sm:text-sm shadow-lg shadow-sky-600/20 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0E6BA8]"
                   >
                     {submitting ? 'Enviando link...' : 'Enviar link de recuperação'}
                   </button>
@@ -309,7 +309,7 @@ export function LoginScreen({
                       setErrorMessage(null);
                       setSuccessMessage(null);
                     }}
-                    className="w-full min-h-[44px] px-4 py-2 rounded-xl text-sm font-medium text-[#475569] dark:text-slate-400 hover:text-[#0F172A] dark:hover:text-slate-100 hover:bg-slate-100/70 dark:hover:bg-white/[0.04] transition-all duration-200 cursor-pointer"
+                    className="motion-btn w-full min-h-[44px] px-4 py-2 rounded-xl text-sm font-medium text-[#475569] dark:text-slate-400 hover:text-[#0F172A] dark:hover:text-slate-100 hover:bg-slate-100/70 dark:hover:bg-white/[0.04] cursor-pointer"
                   >
                     Voltar para o login
                   </button>
@@ -322,7 +322,7 @@ export function LoginScreen({
                   href={supportHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group flex items-center justify-between gap-3 rounded-2xl bg-slate-50/90 dark:bg-white/[0.03] border border-slate-200/70 dark:border-white/[0.06] hover:border-emerald-500/35 dark:hover:border-emerald-400/30 px-4 py-3 transition-all duration-200 ease-out active:scale-[0.99]"
+                  className="motion-btn group flex items-center justify-between gap-3 min-h-[56px] rounded-2xl bg-slate-50/90 dark:bg-white/[0.03] border border-slate-200/70 dark:border-white/[0.06] hover:border-emerald-500/35 dark:hover:border-emerald-400/30 px-4 py-3"
                 >
                   <div className="min-w-0">
                     <span className="block text-[11px] font-medium text-[#475569] dark:text-slate-400">
@@ -332,7 +332,7 @@ export function LoginScreen({
                       Central NowTech · {NOWTECH_WHATSAPP_DISPLAY}
                     </span>
                   </div>
-                  <span className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 group-hover:bg-emerald-500 group-hover:text-white transition-all duration-200 shrink-0">
+                  <span className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 group-hover:bg-emerald-500 group-hover:text-white transition-colors duration-200 shrink-0">
                     <WhatsAppIcon className="w-4 h-4" />
                   </span>
                 </a>
@@ -342,9 +342,10 @@ export function LoginScreen({
         </div>
       </main>
 
-      <footer className="relative z-10 w-full py-5 px-4 text-center text-xs text-slate-500 dark:text-slate-500">
+      <footer className="relative z-10 w-full pt-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] px-4 text-center text-xs text-slate-500 dark:text-slate-500">
         NowTech Energia Solar · Portal do Cliente e Central de Acompanhamento
       </footer>
     </div>
   );
 }
+

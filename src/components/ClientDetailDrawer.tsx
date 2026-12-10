@@ -42,7 +42,7 @@ interface ClientDetailDrawerProps {
 }
 
 const fieldClass =
-  'w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-slate-50/90 dark:bg-[#090E1A]/80 border border-slate-200/90 dark:border-white/[0.09] text-[#0F172A] dark:text-[#F1F5F9] placeholder:text-slate-400 dark:placeholder:text-slate-500 transition-all duration-200 ease-out focus:outline-none focus:bg-white dark:focus:bg-[#090E1A] focus:border-orange-500 dark:focus:border-orange-400 focus:ring-2 focus:ring-orange-500/20';
+  'w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-slate-50/90 dark:bg-[#090E1A]/80 border border-slate-200/90 dark:border-white/[0.09] text-[16px] sm:text-sm text-[#0F172A] dark:text-[#F1F5F9] placeholder:text-slate-400 dark:placeholder:text-slate-500 transition-colors duration-200 ease-out focus:outline-none focus:bg-white dark:focus:bg-[#090E1A] focus:border-orange-500 dark:focus:border-orange-400 focus:ring-2 focus:ring-orange-500/20';
 
 export function ClientDetailDrawer({
   client,
@@ -209,11 +209,11 @@ export function ClientDetailDrawer({
       role="dialog"
       aria-modal="true"
       aria-labelledby="client-detail-title"
-      className="fixed inset-0 z-50 flex justify-end bg-[#090E1A]/75 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex justify-end bg-slate-950/75"
       onClick={onClose}
     >
       <div
-        className="motion-fade-up w-full max-w-2xl h-[100dvh] flex flex-col bg-white dark:bg-[#111827] border-l border-slate-200/80 dark:border-white/[0.08] overflow-hidden shadow-2xl"
+        className="motion-fade-up w-full max-w-2xl h-[100dvh] flex flex-col bg-white dark:bg-[#111827] border-l border-slate-200/80 dark:border-white/[0.08] overflow-hidden shadow-2xl safe-header-pt"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Drawer Header */}
@@ -283,12 +283,12 @@ export function ClientDetailDrawer({
             />
           </div>
 
-          <div className="flex items-center justify-between gap-2 pt-1">
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
             <div className="inline-flex rounded-xl bg-white dark:bg-[#111827] border border-slate-200/80 dark:border-white/[0.08] p-1">
               <button
                 type="button"
                 onClick={() => setActiveTab('etapas')}
-                className={`min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer ${
+                className={`min-h-[44px] px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-colors duration-200 cursor-pointer ${
                   activeTab === 'etapas'
                     ? 'bg-[#0E6BA8] dark:bg-sky-500/20 text-white dark:text-sky-300'
                     : 'text-[#475569] dark:text-slate-400 hover:text-[#0F172A] dark:hover:text-slate-100'
@@ -299,7 +299,7 @@ export function ClientDetailDrawer({
               <button
                 type="button"
                 onClick={() => setActiveTab('cadastro')}
-                className={`min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer ${
+                className={`min-h-[44px] px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-colors duration-200 cursor-pointer ${
                   activeTab === 'cadastro'
                     ? 'bg-[#0E6BA8] dark:bg-sky-500/20 text-white dark:text-sky-300'
                     : 'text-[#475569] dark:text-slate-400 hover:text-[#0F172A] dark:hover:text-slate-100'
@@ -313,7 +313,7 @@ export function ClientDetailDrawer({
               <button
                 type="button"
                 onClick={handleQuickAdvance}
-                className="motion-btn box-border overflow-hidden inline-flex items-center gap-1.5 min-h-[42px] px-3.5 py-2 rounded-xl bg-orange-500/10 hover:bg-orange-500/20 border border-orange-500/20 text-orange-600 dark:text-orange-400 text-xs sm:text-sm font-semibold whitespace-nowrap cursor-pointer"
+                className="motion-btn box-border inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl bg-orange-500/10 hover:bg-orange-500/20 border border-orange-500/20 text-orange-600 dark:text-orange-400 text-xs sm:text-sm font-semibold text-center cursor-pointer"
               >
                 <span>Avançar etapa</span>
                 <ArrowRightIcon className="w-4 h-4 shrink-0" />
@@ -458,7 +458,7 @@ export function ClientDetailDrawer({
                           updateStage(index, { observacao: e.target.value })
                         }
                         placeholder="Ex: Documentação protocolada junto à Neoenergia, instalação agendada para quinta-feira..."
-                        className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50/90 dark:bg-[#090E1A]/80 border border-slate-200/90 dark:border-white/[0.09] text-[#0F172A] dark:text-[#F1F5F9] placeholder:text-slate-400 dark:placeholder:text-slate-500 transition-all duration-200 ease-out focus:outline-none focus:bg-white dark:focus:bg-[#090E1A] focus:border-orange-500 dark:focus:border-orange-400 focus:ring-2 focus:ring-orange-500/20"
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50/90 dark:bg-[#090E1A]/80 border border-slate-200/90 dark:border-white/[0.09] text-[16px] sm:text-sm text-[#0F172A] dark:text-[#F1F5F9] placeholder:text-slate-400 dark:placeholder:text-slate-500 transition-colors duration-200 ease-out focus:outline-none focus:bg-white dark:focus:bg-[#090E1A] focus:border-orange-500 dark:focus:border-orange-400 focus:ring-2 focus:ring-orange-500/20"
                       />
                     </div>
                   </div>
@@ -612,7 +612,7 @@ export function ClientDetailDrawer({
                     rows={3}
                     value={observacoesInternas}
                     onChange={(e) => setObservacoesInternas(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50/90 dark:bg-[#090E1A]/80 border border-slate-200/90 dark:border-white/[0.09] text-[#0F172A] dark:text-[#F1F5F9] transition-all duration-200 ease-out focus:outline-none focus:bg-white dark:focus:bg-[#090E1A] focus:border-orange-500 dark:focus:border-orange-400 focus:ring-2 focus:ring-orange-500/20"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50/90 dark:bg-[#090E1A]/80 border border-slate-200/90 dark:border-white/[0.09] text-[16px] sm:text-sm text-[#0F172A] dark:text-[#F1F5F9] transition-colors duration-200 ease-out focus:outline-none focus:bg-white dark:focus:bg-[#090E1A] focus:border-orange-500 dark:focus:border-orange-400 focus:ring-2 focus:ring-orange-500/20"
                   />
                 </div>
               </div>
@@ -621,7 +621,7 @@ export function ClientDetailDrawer({
                 <div className="text-xs text-[#475569] dark:text-slate-400">
                   <p>
                     E-mail de acesso:{' '}
-                    <span className="font-mono text-[#0F172A] dark:text-slate-200">
+                    <span className="font-mono break-all text-[#0F172A] dark:text-slate-200">
                       {client.email}
                     </span>
                   </p>
@@ -636,7 +636,7 @@ export function ClientDetailDrawer({
                   type="button"
                   onClick={handleSendPasswordReset}
                   disabled={sendingReset}
-                  className="motion-btn box-border overflow-hidden inline-flex items-center justify-center gap-2 min-h-[42px] px-3.5 py-2 rounded-xl border border-slate-200/90 dark:border-white/[0.09] bg-slate-50/90 dark:bg-white/[0.03] text-xs font-semibold text-[#0F172A] dark:text-slate-100 hover:border-sky-500/40 whitespace-nowrap cursor-pointer disabled:opacity-60"
+                  className="motion-btn box-border inline-flex items-center justify-center gap-2 min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-200/90 dark:border-white/[0.09] bg-slate-50/90 dark:bg-white/[0.03] text-xs font-semibold text-[#0F172A] dark:text-slate-100 hover:border-sky-500/40 text-center cursor-pointer disabled:opacity-60"
                 >
                   <KeyIcon className="w-4 h-4 shrink-0" />
                   <span>{sendingReset ? 'Enviando...' : 'Enviar redefinição de senha'}</span>
@@ -683,7 +683,7 @@ export function ClientDetailDrawer({
         </div>
 
         {/* Sticky Footer Save Bar */}
-        <div className="px-5 sm:px-6 py-4 border-t border-slate-200/70 dark:border-white/[0.06] bg-slate-50/80 dark:bg-[#090E1A]/75 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-2.5 shrink-0 safe-pb">
+        <div className="px-5 sm:px-6 pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))] border-t border-slate-200/70 dark:border-white/[0.06] bg-slate-50/80 dark:bg-[#090E1A]/75 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-2.5 shrink-0">
           <button
             type="button"
             onClick={onClose}
@@ -695,7 +695,7 @@ export function ClientDetailDrawer({
             type="button"
             onClick={handleSave}
             disabled={saving}
-            className="motion-btn box-border overflow-hidden min-h-[46px] px-6 py-2.5 rounded-xl bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-500 hover:to-orange-500 disabled:opacity-60 text-white text-sm font-semibold shadow-md shadow-orange-500/20 whitespace-nowrap cursor-pointer"
+            className="motion-btn box-border min-h-[46px] px-6 py-2.5 rounded-xl bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-500 hover:to-orange-500 disabled:opacity-60 text-white text-sm font-semibold shadow-md shadow-orange-500/20 text-center cursor-pointer"
           >
             {saving ? 'Salvando alterações...' : 'Salvar alterações'}
           </button>

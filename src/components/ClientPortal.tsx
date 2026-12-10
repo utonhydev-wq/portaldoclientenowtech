@@ -82,8 +82,8 @@ export function ClientPortal({
     <div className="relative min-h-[100dvh] flex flex-col bg-[#F8FAFC] dark:bg-[#090E1A] text-[#0F172A] dark:text-[#F1F5F9] overflow-x-clip transition-colors duration-200 ease-out">
       <AmbientBackdrop />
 
-      {/* Quiet Chrome Sticky Glass Header (preserved intact) */}
-      <header className="sticky top-0 z-30 w-full backdrop-blur-md bg-white/80 dark:bg-[#0B1120]/80 border-b border-slate-200/70 dark:border-white/[0.06] transition-colors duration-200">
+      {/* Quiet Chrome Sticky Header (lightweight translucent surface for 60fps iOS scroll) */}
+      <header className="sticky top-0 z-30 w-full safe-header-pt bg-white/95 dark:bg-[#0B1120]/95 border-b border-slate-200/70 dark:border-white/[0.06] transition-colors duration-200">
         <div className="max-w-5xl mx-auto px-3 sm:px-6 py-3 flex items-center justify-between gap-2">
           <div className="flex items-center gap-3 shrink-0">
             <BrandLogo size="sm" />
@@ -104,7 +104,7 @@ export function ClientPortal({
               type="button"
               onClick={onLogout}
               aria-label="Sair do portal"
-              className="motion-btn box-border overflow-hidden inline-flex items-center justify-center gap-1.5 min-h-[44px] min-w-[44px] px-3 rounded-xl border border-slate-200/80 dark:border-white/[0.08] bg-white/90 dark:bg-[#111827]/90 text-sm font-medium text-[#475569] dark:text-slate-300 hover:text-[#0F172A] dark:hover:text-white hover:border-slate-300 dark:hover:border-white/[0.16] whitespace-nowrap shrink-0 cursor-pointer"
+              className="motion-btn box-border overflow-hidden inline-flex items-center justify-center gap-1.5 min-h-[44px] min-w-[44px] px-2.5 sm:px-3 rounded-xl border border-slate-200/80 dark:border-white/[0.08] bg-white/90 dark:bg-[#111827]/90 text-sm font-medium text-[#475569] dark:text-slate-300 hover:text-[#0F172A] dark:hover:text-white hover:border-slate-300 dark:hover:border-white/[0.16] whitespace-nowrap shrink-0 cursor-pointer"
             >
               <LogoutIcon className="w-4 h-4 shrink-0" />
               <span className="hidden sm:inline">Sair</span>
@@ -122,7 +122,7 @@ export function ClientPortal({
         </div>
       )}
 
-      <main className="relative z-10 flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-9 pb-28 space-y-8">
+      <main className="relative z-10 flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 pt-6 sm:pt-9 pb-[calc(7rem+env(safe-area-inset-bottom))] space-y-8">
         {/* Project Summary Card */}
         <section
           aria-labelledby="project-summary-heading"

@@ -198,8 +198,8 @@ export function AdminDashboard({
     <div className="relative min-h-[100dvh] flex flex-col bg-[#F8FAFC] dark:bg-[#090E1A] text-[#0F172A] dark:text-[#F1F5F9] transition-colors duration-200 ease-out">
       <AmbientBackdrop />
 
-      {/* Quiet Chrome Sticky Glass Header */}
-      <header className="sticky top-0 z-30 w-full backdrop-blur-md bg-white/80 dark:bg-[#0B1120]/80 border-b border-slate-200/70 dark:border-white/[0.06] transition-colors duration-200">
+      {/* Quiet Chrome Sticky Header (lightweight translucent surface for 60fps iOS scroll) */}
+      <header className="sticky top-0 z-30 w-full safe-header-pt bg-white/95 dark:bg-[#0B1120]/95 border-b border-slate-200/70 dark:border-white/[0.06] transition-colors duration-200">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex items-center justify-between gap-2">
           <div className="flex items-center gap-3 shrink-0">
             <BrandLogo size="sm" />
@@ -247,7 +247,7 @@ export function AdminDashboard({
         </div>
       )}
 
-      <main className="relative z-10 flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 py-7 sm:py-9 space-y-6 overflow-x-clip">
+      <main className="relative z-10 flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 pt-7 sm:pt-9 pb-[calc(2.5rem+env(safe-area-inset-bottom))] space-y-6 overflow-x-clip">
         {/* Page Heading */}
         <div className="motion-fade-up">
           <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#0F172A] dark:text-[#F1F5F9]">
@@ -307,7 +307,7 @@ export function AdminDashboard({
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Buscar por nome do cliente, CPF, endereço ou protocolo..."
               aria-label="Buscar clientes por nome, CPF ou local da instalação"
-              className="w-full min-h-[46px] pl-11 pr-4 py-2.5 rounded-xl bg-slate-50/90 dark:bg-[#090E1A]/80 border border-slate-200/90 dark:border-white/[0.08] text-base sm:text-sm text-[#0F172A] dark:text-[#F1F5F9] placeholder:text-slate-400 dark:placeholder:text-slate-500 transition-colors duration-200 ease-out focus:outline-none focus:bg-white dark:focus:bg-[#090E1A] focus:border-orange-500 dark:focus:border-orange-400 focus:ring-2 focus:ring-orange-500/20"
+              className="w-full min-h-[46px] pl-11 pr-4 py-2.5 rounded-xl bg-slate-50/90 dark:bg-[#090E1A]/80 border border-slate-200/90 dark:border-white/[0.08] text-[16px] sm:text-sm text-[#0F172A] dark:text-[#F1F5F9] placeholder:text-slate-400 dark:placeholder:text-slate-500 transition-colors duration-200 ease-out focus:outline-none focus:bg-white dark:focus:bg-[#090E1A] focus:border-orange-500 dark:focus:border-orange-400 focus:ring-2 focus:ring-orange-500/20"
             />
           </div>
 
