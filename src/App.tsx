@@ -14,6 +14,7 @@ import { ClientPortal } from './components/ClientPortal';
 import { AdminDashboard } from './components/AdminDashboard';
 import { BrandLogo } from './components/BrandLogo';
 import { AmbientBackdrop } from './components/AmbientBackdrop';
+import { PWAInstallPrompt } from './components/PWAInstallPrompt';
 
 export default function App() {
   const { isDark, toggleTheme } = useTheme();
@@ -92,33 +93,43 @@ export default function App() {
 
   if (!authUser || !profile) {
     return (
-      <LoginScreen
-        isDark={isDark}
-        onToggleTheme={toggleTheme}
-        externalError={authError}
-      />
+      <>
+        <LoginScreen
+          isDark={isDark}
+          onToggleTheme={toggleTheme}
+          externalError={authError}
+        />
+        <PWAInstallPrompt />
+      </>
     );
   }
 
   if (profile.role === 'admin') {
     return (
-      <AdminDashboard
-        adminProfile={profile}
+      <>
+        <AdminDashboard
+          adminProfile={profile}
+          isDark={isDark}
+          isOnline={isOnline}
+          onToggleTheme={toggleTheme}
+          onLogout={handleLogout}
+        />
+        <PWAInstallPrompt />
+      </>
+    );
+  }
+
+  return (
+    <>
+      <ClientPortal
+        profile={profile}
         isDark={isDark}
         isOnline={isOnline}
         onToggleTheme={toggleTheme}
         onLogout={handleLogout}
       />
-    );
-  }
-
-  return (
-    <ClientPortal
-      profile={profile}
-      isDark={isDark}
-      isOnline={isOnline}
-      onToggleTheme={toggleTheme}
-      onLogout={handleLogout}
-    />
+      <PWAInstallPrompt />
+    </>
   );
 }
+
