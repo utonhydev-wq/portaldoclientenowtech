@@ -184,8 +184,8 @@ export function AdminDashboard({
     <div className="min-h-[100dvh] flex flex-col bg-[#F8FAFC] dark:bg-[#0B1220] text-[#0F172A] dark:text-[#F1F5F9]">
       {/* Sticky Header */}
       <header className="sticky top-0 z-30 w-full border-b border-[#E2E8F0] dark:border-[#1E293B] bg-white dark:bg-[#111C2E]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-3 shrink-0">
             <BrandLogo size="sm" />
             <div className="hidden md:block min-w-0 pl-2 border-l border-[#E2E8F0] dark:border-[#1E293B]">
               <p className="text-sm font-semibold text-[#0F172A] dark:text-[#F1F5F9] truncate">
@@ -197,14 +197,16 @@ export function AdminDashboard({
             </div>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button
               type="button"
               onClick={() => setShowNewClientModal(true)}
-              className="motion-btn box-border overflow-hidden inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3.5 sm:px-4 py-2 rounded-xl bg-[#F46B1E] hover:bg-[#DC5912] text-white text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F46B1E]"
+              className="motion-btn box-border overflow-hidden inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 sm:px-4 py-2 rounded-xl bg-[#F46B1E] hover:bg-[#DC5912] text-white text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F46B1E]"
             >
               <PlusIcon className="w-4 h-4 shrink-0" />
-              <span>Novo Cliente</span>
+              <span>
+                Novo<span className="hidden min-[410px]:inline"> Cliente</span>
+              </span>
             </button>
             <ThemeToggle isDark={isDark} onToggle={onToggleTheme} />
             <button

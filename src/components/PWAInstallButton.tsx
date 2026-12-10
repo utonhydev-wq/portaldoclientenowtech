@@ -68,7 +68,7 @@ export function PWAInstallButton({
           >
             <div className="flex items-start justify-between gap-4">
               <div className="flex items-center gap-3">
-                <BrandLogo size="sm" />
+                <BrandLogo size="md" iconOnly />
                 <div>
                   <h2
                     id="pwa-guide-title"

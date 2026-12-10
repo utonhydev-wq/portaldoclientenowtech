@@ -1,9 +1,9 @@
-const CACHE_NAME = 'nowtech-solar-v1';
+const CACHE_NAME = 'nowtech-solar-v2';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
   '/manifest.webmanifest',
-  '/assets/aistudio/logo_do_sistema_b3e038cb.png',
+  '/logo-nowtech.png',
   '/pwa-192x192.png',
   '/pwa-512x512.png',
   '/pwa-maskable-512x512.png',

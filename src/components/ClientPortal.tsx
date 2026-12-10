@@ -51,8 +51,8 @@ export function ClientPortal({
     <div className="min-h-[100dvh] flex flex-col bg-[#F8FAFC] dark:bg-[#0B1220] text-[#0F172A] dark:text-[#F1F5F9]">
       {/* Sticky Top Header */}
       <header className="sticky top-0 z-30 w-full border-b border-[#E2E8F0] dark:border-[#1E293B] bg-white dark:bg-[#111C2E]">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-2.5">
-          <div className="flex items-center gap-3 min-w-0">
+        <div className="max-w-5xl mx-auto px-3 sm:px-6 py-3 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-3 shrink-0">
             <BrandLogo size="sm" />
             <div className="hidden md:block min-w-0 pl-2 border-l border-[#E2E8F0] dark:border-[#1E293B]">
               <p className="text-sm font-semibold text-[#0F172A] dark:text-[#F1F5F9] truncate">
@@ -64,7 +64,7 @@ export function ClientPortal({
             </div>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <PWAInstallButton variant="compact" />
             <ThemeToggle isDark={isDark} onToggle={onToggleTheme} />
             <button

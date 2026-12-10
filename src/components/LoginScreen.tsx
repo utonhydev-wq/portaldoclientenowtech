@@ -133,8 +133,8 @@ export function LoginScreen({
           {/* Authentication card */}
           <section className="lg:col-span-6 w-full max-w-md mx-auto lg:ml-auto lg:mr-0">
             <div className="rounded-2xl bg-white dark:bg-[#111C2E] border border-[#E2E8F0] dark:border-[#1E293B] p-6 sm:p-8">
-              <div className="flex flex-col items-center text-center sm:items-start sm:text-left">
-                <BrandLogo size="lg" className="lg:hidden mb-5" />
+              <div className="flex flex-col items-center text-center">
+                <BrandLogo size="lg" centered className="mb-5" />
                 <h2 className="font-display text-2xl font-bold tracking-tight text-[#0F172A] dark:text-[#F1F5F9]">
                   {mode === 'login' ? 'Acessar Portal' : 'Recuperar Senha'}
                 </h2>

@@ -62,7 +62,7 @@ export interface NewClientFormData {
   observacoesInternas: string;
 }
 
-export const NOWTECH_LOGO_PATH = '/assets/aistudio/logo_do_sistema_b3e038cb.png';
+export const NOWTECH_LOGO_PATH = '/logo-nowtech.png';
 export const NOWTECH_WHATSAPP_NUMBER = '5581996013352';
 export const NOWTECH_WHATSAPP_DISPLAY = '(81) 99601-3352';
 

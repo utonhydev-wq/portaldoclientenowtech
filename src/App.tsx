@@ -78,7 +78,7 @@ export default function App() {
   if (!authReady || loadingProfile) {
     return (
       <div className="min-h-[100dvh] flex flex-col items-center justify-center bg-[#F8FAFC] dark:bg-[#0B1220] px-4">
-        <BrandLogo size="lg" />
+        <BrandLogo size="lg" centered />
         <p className="mt-5 text-sm font-medium text-[#475569] dark:text-[#94A3B8]">
           Carregando Portal NowTech Solar...
         </p>
